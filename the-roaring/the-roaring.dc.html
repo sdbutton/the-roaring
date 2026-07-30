@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#07060a;color:#f4f1ea}
+  a{color:#ffe100;text-decoration:none}
+  a:hover{color:#fff}
+  button{font-family:inherit}
+  @keyframes rr-blink{50%{opacity:.18}}
+  @keyframes rr-shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-3px)}75%{transform:translate(-2px,-2px)}}
+  @keyframes rr-breathe{50%{transform:translateY(-4px)}}
+  @keyframes rr-loom{50%{transform:translateY(-6px) scale(1.02)}}
+  @keyframes rr-alarm{50%{border-color:#ff2d3f}}
+  @keyframes rr-pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+  .rr-shake{animation:rr-shake .38s steps(2,end) 2}
+  @keyframes rr-idle{50%{transform:translateY(-3px)}}
+  @keyframes rr-flinch{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-5px,1px) rotate(-4deg)}55%{transform:translate(4px,-1px) rotate(3deg)}80%{transform:translate(-2px,0) rotate(-1deg)}}
+  @keyframes rr-glow{50%{opacity:.45}}
+  .rr-idle{animation:rr-idle 3.6s ease-in-out infinite}
+  .rr-flinch{animation:rr-flinch .42s ease-out}
+  @media (prefers-reduced-motion:reduce){*{animation:none !important}}
+</style>
+</helmet>
+
+<div id="rr-root" style="min-height:100vh;padding:22px 16px 40px;display:flex;align-items:flex-start;justify-content:center;background:#07060a;background-image:radial-gradient(ellipse 70% 50% at 50% -5%,rgba(123,75,214,.22),transparent 70%);font-family:'IBM Plex Mono',ui-monospace,monospace;color:#f4f1ea;font-weight:500">
+  <div id="rr-scan" style="position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.06;background:repeating-linear-gradient(180deg,#fff 0 1px,transparent 1px 3px)"></div>
+
+  <div id="rr-stage" style="width:100%;max-width:1040px;position:relative;z-index:1">
+
+    <section id="rr-title" data-screen-label="Title" style="border:3px solid #f4f1ea;background:#0b0910;box-shadow:9px 9px 0 rgba(123,75,214,.32);padding:52px 28px 40px;text-align:center">
+      <div id="rr-kicker" style="font-family:Silkscreen,monospace;font-size:11px;letter-spacing:.42em;color:#9a7be0">A DARK FOUNTAIN OPENS</div>
+      <h1 style="font-family:Silkscreen,monospace;font-weight:700;font-size:clamp(36px,8vw,80px);letter-spacing:.12em;line-height:1.05;margin:20px 0 10px;text-shadow:0 0 28px rgba(255,225,0,.3)">THE ROARING</h1>
+      <div style="font-size:12px;letter-spacing:.26em;color:#8d879c;margin-bottom:38px">TURN-BASED BOSS FIGHT &middot; ONE PLAYER &middot; 5 MIN</div>
+
+      <div style="font-family:Silkscreen,monospace;font-size:11px;letter-spacing:.26em;color:#8d879c;margin-bottom:12px">1. PICK A DIFFICULTY</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;max-width:660px;margin:0 auto 34px">
+        <button id="rr-d-EASY" onClick="{{ onEasy }}" style="border:3px solid #332c40;background:#0b0910;color:#f4f1ea;padding:14px 12px;cursor:pointer;text-align:left" style-hover="border-color:#ffe100">
+          <span style="display:block;font-family:Silkscreen,monospace;font-size:16px;letter-spacing:.14em">EASY</span>
+          <span id="rr-dn-EASY" style="display:block;font-size:11px;line-height:1.5;margin-top:6px;color:#8d879c">Wide timing window, slower blades, stronger heals</span>
+        </button>
+        <button id="rr-d-NORMAL" onClick="{{ onNormal }}" style="border:3px solid #332c40;background:#0b0910;color:#f4f1ea;padding:14px 12px;cursor:pointer;text-align:left" style-hover="border-color:#ffe100">
+          <span style="display:block;font-family:Silkscreen,monospace;font-size:16px;letter-spacing:.14em">NORMAL</span>
+          <span id="rr-dn-NORMAL" style="display:block;font-size:11px;line-height:1.5;margin-top:6px;color:#8d879c">The fight as written. A fair test.</span>
+        </button>
+        <button id="rr-d-HARD" onClick="{{ onHard }}" style="border:3px solid #332c40;background:#0b0910;color:#f4f1ea;padding:14px 12px;cursor:pointer;text-align:left" style-hover="border-color:#ffe100">
+          <span style="display:block;font-family:Silkscreen,monospace;font-size:16px;letter-spacing:.14em">HARD</span>
+          <span id="rr-dn-HARD" style="display:block;font-size:11px;line-height:1.5;margin-top:6px;color:#8d879c">Tiny windows, blades in pairs, walls from both sides</span>
+        </button>
+      </div>
+
+
+      <div style="font-family:Silkscreen,monospace;font-size:11px;letter-spacing:.26em;color:#8d879c;margin:0 0 12px">2. PICK A BACKDROP</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;max-width:660px;margin:0 auto 14px">
+          <button id="rr-t-VOID" onClick="{{ onTVOID }}" title="Purple bloom over near-black. The original." aria-pressed="false" style="border:3px solid #332c40;background:transparent;color:#8d879c;font-family:Silkscreen,monospace;font-size:11px;letter-spacing:.14em;padding:10px 6px;cursor:pointer" style-hover="border-color:#ffe100;color:#f4f1ea">VOID</button>
+          <button id="rr-t-EMBER" onClick="{{ onTEMBER }}" title="Warm dark, orange glow at the horizon." aria-pressed="false" style="border:3px solid #332c40;background:transparent;color:#8d879c;font-family:Silkscreen,monospace;font-size:11px;letter-spacing:.14em;padding:10px 6px;cursor:pointer" style-hover="border-color:#ffe100;color:#f4f1ea">EMBER</button>
+          <button id="rr-t-FROST" onClick="{{ onTFROST }}" title="Cold blue, sharp scanlines." aria-pressed="false" style="border:3px solid #332c40;background:transparent;color:#8d879c;font-family:Silkscreen,monospace;font-size:11px;letter-spacing:.14em;padding:10px 6px;cursor:pointer" style-hover="border-color:#ffe100;color:#f4f1ea">FROST</button>
+          <button id="rr-t-ROT" onClick="{{ onTROT }}" title="Sickly green, low and damp." aria-pressed="false" style="border:3px solid #332c40;background:transparent;color:#8d879c;font-family:Silkscreen,monospace;font-size:11px;letter-spacing:.14em;padding:10px 6px;cursor:pointer" style-hover="border-color:#ffe100;color:#f4f1ea">ROT</button>
+          <button id="rr-t-BONE" onClick="{{ onTBONE }}" title="Pale grey wash, high contrast." aria-pressed="false" style="border:3px solid #332c40;background:transparent;color:#8d879c;font-family:Silkscreen,monospace;font-size:11px;letter-spacing:.14em;padding:10px 6px;cursor:pointer" style-hover="border-color:#ffe100;color:#f4f1ea">BONE</button>
+          <button id="rr-t-STATIC" onClick="{{ onTSTATIC }}" title="Almost no color. Heavy interference." aria-pressed="false" style="border:3px solid #332c40;background:transparent;color:#8d879c;font-family:Silkscreen,monospace;font-size:11px;letter-spacing:.14em;padding:10px 6px;cursor:pointer" style-hover="border-color:#ffe100;color:#f4f1ea">STATIC</button>
+          <button id="rr-t-CUSTOM" onClick="{{ onTCUSTOM }}" title="Your own colors." aria-pressed="false" style="border:3px solid #332c40;background:transparent;color:#8d879c;font-family:Silkscreen,monospace;font-size:11px;letter-spacing:.14em;padding:10px 6px;cursor:pointer" style-hover="border-color:#ffe100;color:#f4f1ea">CUSTOM</button>
+      </div>
+
+      <div id="rr-custom" style="display:none;border:3px solid #332c40;background:#0b0910;padding:16px 16px 14px;max-width:660px;margin:0 auto 14px;text-align:left">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:16px">
+          <label style="display:flex;flex-direction:column;gap:9px;cursor:pointer">
+            <span style="font-family:Silkscreen,monospace;font-size:10px;letter-spacing:.2em;color:#8d879c">BASE</span>
+            <span style="display:flex;align-items:center;gap:9px">
+              <input id="rr-c-base" type="color" value="#07060a" onInput="{{ onCustom }}" style="width:46px;height:34px;border:3px solid #4d4860;background:#0b0910;padding:0;cursor:pointer">
+              <span id="rr-c-basehex" style="font-size:11px;letter-spacing:.14em;color:#c9c4d6">#07060A</span>
+            </span>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:9px;cursor:pointer">
+            <span style="font-family:Silkscreen,monospace;font-size:10px;letter-spacing:.2em;color:#8d879c">GLOW</span>
+            <span style="display:flex;align-items:center;gap:9px">
+              <input id="rr-c-glow" type="color" value="#7b4bd6" onInput="{{ onCustom }}" style="width:46px;height:34px;border:3px solid #4d4860;background:#0b0910;padding:0;cursor:pointer">
+              <span id="rr-c-glowhex" style="font-size:11px;letter-spacing:.14em;color:#c9c4d6">#7B4BD6</span>
+            </span>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:9px;cursor:pointer">
+            <span style="font-family:Silkscreen,monospace;font-size:10px;letter-spacing:.2em;color:#8d879c">SCANLINES &mdash; <i id="rr-c-scanval" style="font-style:normal;color:#c9c4d6">6</i></span>
+            <input id="rr-c-scan" type="range" min="0" max="26" step="1" value="6" onInput="{{ onCustom }}" style="width:100%;height:34px;accent-color:#ffe100;cursor:pointer">
+          </label>
+        </div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:16px">
+          <span style="font-family:Silkscreen,monospace;font-size:10px;letter-spacing:.2em;color:#575265;margin-right:4px">QUICK</span>
+          <button onClick="{{ onCPreset0 }}" style="border:3px solid #332c40;background:#120a05;color:#ffb066;font-size:11px;letter-spacing:.14em;padding:9px 12px;cursor:pointer" style-hover="border-color:#ffe100">SUNSET</button>
+          <button onClick="{{ onCPreset1 }}" style="border:3px solid #332c40;background:#0a0f14;color:#79f0ff;font-size:11px;letter-spacing:.14em;padding:9px 12px;cursor:pointer" style-hover="border-color:#ffe100">NEON</button>
+          <button onClick="{{ onCPreset2 }}" style="border:3px solid #332c40;background:#140a10;color:#ff8ab8;font-size:11px;letter-spacing:.14em;padding:9px 12px;cursor:pointer" style-hover="border-color:#ffe100">CANDY</button>
+          <button onClick="{{ onCPreset3 }}" style="border:3px solid #332c40;background:#f4f1ea;color:#07060a;font-size:11px;letter-spacing:.14em;padding:9px 12px;cursor:pointer" style-hover="border-color:#ffe100">PAPER</button>
+          <button onClick="{{ onCReset }}" style="border:3px solid #332c40;background:#0b0910;color:#8d879c;font-size:11px;letter-spacing:.14em;padding:9px 12px;cursor:pointer;margin-left:auto" style-hover="border-color:#ffe100;color:#f4f1ea">RESET</button>
+        </div>
+      </div>
+
+      <div id="rr-tdesc" style="font-size:11px;letter-spacing:.08em;color:#575265;margin-bottom:32px;min-height:15px"></div>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;align-items:stretch">
+        <button onClick="{{ onStart }}" style="border:3px solid #ffe100;background:#ffe100;color:#07060a;font-family:Silkscreen,monospace;font-size:20px;letter-spacing:.16em;padding:20px 34px;cursor:pointer;box-shadow:5px 5px 0 rgba(255,225,0,.25)" style-hover="background:#fff;border-color:#fff">START</button>
+        <button onClick="{{ onHowto }}" style="border:3px solid #f4f1ea;background:#0b0910;color:#f4f1ea;font-family:Silkscreen,monospace;font-size:14px;letter-spacing:.16em;padding:20px 22px;cursor:pointer" style-hover="background:rgba(255,225,0,.12);border-color:#ffe100">HOW TO PLAY</button>
+      </div>
+      <div style="margin-top:26px;font-size:11px;letter-spacing:.2em;color:#575265">ARROWS OR WASD &middot; SPACE &middot; ESC PAUSES &middot; M MUTES</div>
+    </section>
+
+    <section id="rr-howto" data-screen-label="How to play" style="display:none;border:3px solid #f4f1ea;background:#0b0910;box-shadow:9px 9px 0 rgba(123,75,214,.32);padding:32px 28px 28px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px">
+        <h2 style="font-family:Silkscreen,monospace;font-size:24px;letter-spacing:.14em;margin:0">HOW TO PLAY</h2>
+        <button onClick="{{ onHowtoClose }}" style="border:3px solid #f4f1ea;background:#0b0910;color:#f4f1ea;font-size:13px;letter-spacing:.16em;padding:12px 18px;cursor:pointer" style-hover="background:rgba(255,225,0,.12);border-color:#ffe100">BACK</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+        <div style="border:3px solid #332c40;padding:18px">
+          <div style="font-family:Silkscreen,monospace;font-size:12px;letter-spacing:.2em;color:#ffe100;margin-bottom:14px">STEP 1 &mdash; CHOOSE</div>
+          <div style="display:flex;gap:6px;margin-bottom:14px">
+            <div style="width:34px;height:22px;border:2px solid #ffe100;background:rgba(255,225,0,.18)"></div>
+            <div style="width:34px;height:22px;border:2px solid #332c40"></div>
+            <div style="width:34px;height:22px;border:2px solid #332c40"></div>
+          </div>
+          <div style="font-size:13px;line-height:1.6;color:#c9c4d6">Pick one action for each of the three. Press <strong style="color:#f4f1ea">1</strong>, <strong style="color:#f4f1ea">2</strong> or <strong style="color:#f4f1ea">3</strong>, or click a card. Changed your mind? Hit <strong style="color:#f4f1ea">UNDO</strong>.</div>
+        </div>
+        <div style="border:3px solid #332c40;padding:18px">
+          <div style="font-family:Silkscreen,monospace;font-size:12px;letter-spacing:.2em;color:#ffe100;margin-bottom:14px">STEP 2 &mdash; STRIKE</div>
+          <div style="position:relative;height:22px;border:2px solid #f4f1ea;background:#050409;margin-bottom:14px">
+            <div style="position:absolute;left:38%;right:38%;top:0;bottom:0;background:rgba(255,225,0,.3);border-left:2px solid #ffe100;border-right:2px solid #ffe100"></div>
+            <div style="position:absolute;left:44%;top:-4px;bottom:-4px;width:4px;background:#ff2d3f"></div>
+          </div>
+          <div style="font-size:13px;line-height:1.6;color:#c9c4d6">Stop the red needle in the yellow band for full damage. <strong style="color:#f4f1ea">SPACE</strong>, click, or tap the STRIKE button.</div>
+        </div>
+        <div style="border:3px solid #332c40;padding:18px">
+          <div style="font-family:Silkscreen,monospace;font-size:12px;letter-spacing:.2em;color:#ffe100;margin-bottom:14px">STEP 3 &mdash; DODGE</div>
+          <div style="position:relative;height:38px;border:2px solid #332c40;background:#050409;margin-bottom:14px">
+            <div style="position:absolute;left:14px;top:11px;width:14px;height:14px;background:#ff2d3f;clip-path:polygon(50% 100%,0 45%,12% 15%,50% 32%,88% 15%,100% 45%)"></div>
+            <div style="position:absolute;right:20px;top:8px;width:5px;height:20px;background:#f4f1ea"></div>
+            <div style="position:absolute;right:52px;top:8px;width:5px;height:20px;background:rgba(255,45,63,.4)"></div>
+          </div>
+          <div style="font-size:13px;line-height:1.6;color:#c9c4d6">Move the red heart with <strong style="color:#f4f1ea">arrows</strong> or <strong style="color:#f4f1ea">WASD</strong>. A faint red flash warns you where a blade will appear.</div>
+        </div>
+      </div>
+
+      <div style="border:3px solid #332c40;padding:18px;margin-top:16px">
+        <div style="font-family:Silkscreen,monospace;font-size:12px;letter-spacing:.2em;color:#9a7be0;margin-bottom:14px">GOOD TO KNOW</div>
+        <ul style="margin:0;padding-left:20px;font-size:13px;line-height:1.9;color:#c9c4d6">
+          <li>Each round the Knight marks one of you at random &mdash; look for the red <strong style="color:#ff2d3f">TARGET</strong> badge. That character takes every hit during the attack. <strong style="color:#f4f1ea">DEFEND</strong> halves it, and <strong style="color:#f4f1ea">RALLY</strong> guards everyone.</li>
+          <li>Every specials has a one round cooldown, shown right on the button.</li>
+          <li><strong style="color:#f4f1ea">ESC</strong> pauses any attack. Nothing moves while you are paused.</li>
+          <li>The Knight cycles attacks: <strong style="color:#f4f1ea">SWORD FLING</strong> and <strong style="color:#f4f1ea">THE GALLERY</strong> early, then <strong style="color:#f4f1ea">THE CAROUSEL</strong> once it is wounded. Each one is named before it starts.</li>
+          <li>In <strong style="color:#f4f1ea">THE GALLERY</strong>, a yellow band marks the one gap in the incoming wall. On higher difficulties walls also drop from the top and rise from the bottom &mdash; then the band is vertical and you thread it sideways. Get inside early; walls cross fast.</li>
+          <li>At half health the Knight changes its pattern. You get a warning first.</li>
+          <li>Press <strong style="color:#f4f1ea">M</strong> or hit <strong style="color:#f4f1ea">SOUND</strong> to mute music and effects.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="rr-intro" data-screen-label="Intro" onClick="{{ onAdvance }}" style="display:none;border:3px solid #f4f1ea;background:#0b0910;box-shadow:9px 9px 0 rgba(123,75,214,.32);padding:30px 28px 26px;cursor:pointer">
+      <div style="display:flex;justify-content:center;margin-bottom:10px">
+        <svg id="rr-knight" viewBox="0 0 100 130" aria-label="The Knight" style="width:200px;height:250px;display:block;animation:rr-breathe 4.5s ease-in-out infinite;overflow:visible">
+          <path d="M32 44 C26 62, 20 92, 13.5 128 C38 124.5, 62 124.5, 86.5 128 C80 92, 74 62, 68 44 Z" fill="#120b1d" stroke="#3b2f55" stroke-width="2"/>
+          <g fill="#0a0810" stroke="#f4f1ea" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M83.2 46 C82.4 72, 83.6 100, 87.5 125 C91.4 100, 92.6 72, 91.8 46 Z"/>
+            <path d="M77.5 44 C81.8 38.6, 93.2 38.6, 97.5 44 C96.6 47, 95.4 48.6, 94 49.6 C91.4 45.6, 83.6 45.6, 81 49.6 C79.6 48.6, 78.4 47, 77.5 44 Z"/>
+            <path d="M85.2 30 C84.4 35, 84.4 40, 85.2 44 L89.8 44 C90.6 40, 90.6 35, 89.8 30 Z"/>
+            <circle cx="87.5" cy="27.4" r="3.6"/>
+            <path d="M39 88 C37.6 102, 37 116, 37.4 127 C41.6 127.6, 45.6 127.6, 49 127 C48.6 114, 48.8 100, 49.4 88 Z"/>
+            <path d="M61 88 C62.4 102, 63 116, 62.6 127 C58.4 127.6, 54.4 127.6, 51 127 C51.4 114, 51.2 100, 50.6 88 Z"/>
+            <path d="M50 30 C58 33, 66 40, 73 49 C76 63, 77.5 78, 78 91 C60 88, 40 88, 22 91 C22.5 78, 24 63, 27 49 C34 40, 42 33, 50 30 Z"/>
+            <path d="M50 30 C58 33, 66 40, 73 49 C68 54.5, 60 57.5, 50 58.5 C40 57.5, 32 54.5, 27 49 C34 40, 42 33, 50 30 Z"/>
+            <path d="M25.5 47 C18 48.5, 11 53, 8.5 60 C10 68, 14 73.5, 19 75.5 C23 70, 26 63, 27.5 56 Z"/>
+            <path d="M74.5 47 C82 48.5, 89 53, 91.5 60 C90 68, 86 73.5, 81 75.5 C77 70, 74 63, 72.5 56 Z"/>
+            <path d="M50 4 C57 5.5, 63 9.5, 64.5 14.5 C65 22, 64 29, 62 34 C58 39.5, 53 42.5, 50 43 C47 42.5, 42 39.5, 38 34 C36 29, 35 22, 35.5 14.5 C37 9.5, 43 5.5, 50 4 Z"/>
+            <path d="M36 15 C29 8, 23 1, 19.5 -3 C22 5, 26 13, 29.5 19.5 C31.5 18, 34 16.5, 36 15 Z"/>
+            <path d="M64 15 C71 8, 77 1, 80.5 -3 C78 5, 74 13, 70.5 19.5 C68.5 18, 66 16.5, 64 15 Z"/>
+            <path d="M50 3.5 C52 -1, 52.5 -5.5, 51.2 -8.5 L48.8 -8.5 C47.5 -5.5, 48 -1, 50 3.5 Z"/>
+          </g>
+          <path d="M39.5 33 C43 36.5, 57 36.5, 60.5 33" fill="none" stroke="#f4f1ea" stroke-width="1.6" opacity=".7"/>
+          <path d="M50 50 C49.6 65, 49.6 78, 50 91" fill="none" stroke="#f4f1ea" stroke-width="1.4" opacity=".35"/>
+          <path d="M28 64 C40 61.5, 60 61.5, 72 64" fill="none" stroke="#f4f1ea" stroke-width="1.4" opacity=".35"/>
+          <path d="M27 78 C40 75.5, 60 75.5, 73 78" fill="none" stroke="#f4f1ea" stroke-width="1.4" opacity=".35"/>
+          <path d="M43.5 20 C46.5 23, 46.5 26.5, 43 30" fill="none" stroke="#f4f1ea" stroke-width="1.2" opacity=".45"/>
+          <path d="M58 17.5 C56.5 20.5, 55.6 22.5, 55 24.5" fill="none" stroke="#f4f1ea" stroke-width="1.2" opacity=".45"/>
+          <path d="M50 70 C46.5 76, 48.5 79, 45.5 84 C48 86.5, 46 88, 47 91" fill="none" stroke="#9a7be0" stroke-width="1.6" opacity=".5"/>
+          <rect id="rr-eye1" x="41" y="22" width="6" height="7" rx="2.6" fill="#ffe100" opacity="0" style="filter:drop-shadow(0 0 6px #ffe100)"></rect>
+          <rect id="rr-eye2" x="53" y="22" width="6" height="7" rx="2.6" fill="#ffe100" opacity="0" style="filter:drop-shadow(0 0 6px #ffe100)"></rect>
+        </svg>
+      </div>
+      <div style="border:3px solid #f4f1ea;background:#050409;padding:16px 18px;min-height:104px">
+        <span id="rr-who" style="display:block;font-family:Silkscreen,monospace;font-size:11px;letter-spacing:.24em;color:#8d879c;margin-bottom:8px">&mdash;</span>
+        <span id="rr-saytext" style="font-size:19px;line-height:1.55"></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap">
+        <span style="font-size:12px;letter-spacing:.16em;color:#575265;animation:rr-blink 1.3s steps(1,end) infinite">CLICK OR PRESS SPACE</span>
+        <button onClick="{{ onSkip }}" style="border:3px solid #332c40;background:#0b0910;color:#8d879c;font-size:12px;letter-spacing:.16em;padding:12px 16px;cursor:pointer" style-hover="border-color:#ffe100;color:#f4f1ea">SKIP INTRO</button>
+      </div>
+    </section>
+
+    <section id="rr-battle" data-screen-label="Battle" style="display:none">
+      <div style="display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:12px">
+        <div id="rr-bosswrap" style="flex:1 1 300px;min-width:240px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+            <span style="font-family:Silkscreen,monospace;font-size:14px;letter-spacing:.24em">THE KNIGHT</span>
+            <span id="rr-bosshp" style="font-size:12px;letter-spacing:.14em;color:#8d879c">300 / 300</span>
+          </div>
+          <div style="height:16px;border:3px solid #f4f1ea;background:#3d0512;padding:0">
+            <i id="rr-bossbar" style="display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff2d3f,#ffe100);transition:width .35s"></i>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span id="rr-round" style="font-family:Silkscreen,monospace;font-size:12px;letter-spacing:.18em;border:3px solid #332c40;padding:11px 12px;color:#c9c4d6">ROUND 1</span>
+          <button id="rr-pausebtn" onClick="{{ onPause }}" style="border:3px solid #332c40;background:#0b0910;color:#c9c4d6;font-size:12px;letter-spacing:.16em;padding:11px 14px;cursor:pointer" style-hover="border-color:#ffe100;color:#f4f1ea">PAUSE</button>
+          <button id="rr-audiobtn" onClick="{{ onAudio }}" style="border:3px solid #332c40;background:#0b0910;color:#c9c4d6;font-size:12px;letter-spacing:.16em;padding:11px 14px;cursor:pointer" style-hover="border-color:#ffe100;color:#f4f1ea">SOUND ON</button>
+          <button onClick="{{ onHowto }}" style="border:3px solid #332c40;background:#0b0910;color:#c9c4d6;font-size:12px;letter-spacing:.16em;padding:11px 14px;cursor:pointer" style-hover="border-color:#ffe100;color:#f4f1ea">HELP</button>
+          <button onClick="{{ onRestart }}" style="border:3px solid #332c40;background:#0b0910;color:#c9c4d6;font-size:12px;letter-spacing:.16em;padding:11px 14px;cursor:pointer" style-hover="border-color:#ffe100;color:#f4f1ea">RESTART</button>
+        </div>
+      </div>
+
+      <div id="rr-box" style="position:relative;height:320px;border:3px solid #f4f1ea;background:#050409;overflow:hidden;touch-action:none">
+        <div id="rr-grid" style="position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(123,75,214,.16) 1px,transparent 1px),linear-gradient(180deg,rgba(123,75,214,.16) 1px,transparent 1px);background-size:40px 40px"></div>
+        <div id="rr-timerbar" style="position:absolute;left:0;top:0;height:5px;width:0;background:#9a7be0"></div>
+        <div id="rr-soul" style="display:none;position:absolute;left:0;top:0;width:18px;height:18px;background:#ff2d3f;clip-path:polygon(50% 100%,0 45%,12% 15%,50% 32%,88% 15%,100% 45%);filter:drop-shadow(0 0 7px rgba(255,45,63,.85))"></div>
+
+        <div id="rr-idle" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px">
+          <span style="font-family:Silkscreen,monospace;font-size:13px;letter-spacing:.24em;color:#7a7490">THE ARENA</span>
+          <span style="font-size:13px;line-height:1.6;color:#575265;max-width:380px">Your strikes and the Knight's attacks both play out in here.</span>
+        </div>
+
+        <div id="rr-timing" style="display:none;position:absolute;inset:0">
+          <div style="position:absolute;left:7%;right:7%;top:34%;height:96px;border:3px solid #f4f1ea;background:#0a0910">
+            <div style="position:absolute;inset:0;background:rgba(255,255,255,.04)"></div>
+            <div id="rr-zgood" style="position:absolute;left:50%;top:0;bottom:0;width:32%;transform:translateX(-50%);background:rgba(90,178,255,.16);border-left:2px solid #5ab2ff;border-right:2px solid #5ab2ff"></div>
+            <div id="rr-zperf" style="position:absolute;left:50%;top:0;bottom:0;width:10%;transform:translateX(-50%);background:rgba(255,225,0,.28);border-left:2px solid #ffe100;border-right:2px solid #ffe100"></div>
+            <div id="rr-needle" style="position:absolute;left:0;top:-9px;bottom:-9px;width:6px;background:#ff2d3f;box-shadow:0 0 10px rgba(255,45,63,.8)"></div>
+          </div>
+          <div style="position:absolute;left:7%;right:7%;top:34%;margin-top:104px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;text-align:center;font-size:10px;letter-spacing:.18em;color:#575265">
+            <span>GRAZE</span><span style="color:#5ab2ff">GOOD</span><span style="color:#ffe100">PERFECT</span><span style="color:#5ab2ff">GOOD</span><span>GRAZE</span>
+          </div>
+          <div id="rr-timeres" style="position:absolute;left:0;right:0;top:12%;text-align:center;font-family:Silkscreen,monospace;font-size:18px;letter-spacing:.16em;color:#ffe100"></div>
+          <button id="rr-strike" onClick="{{ onStrike }}" style="position:absolute;left:50%;bottom:36px;transform:translateX(-50%);border:3px solid #ffe100;background:#ffe100;color:#07060a;font-family:Silkscreen,monospace;font-size:14px;letter-spacing:.16em;padding:14px 26px;cursor:pointer" style-hover="background:#fff;border-color:#fff">STRIKE &mdash; SPACE</button>
+        </div>
+
+        <div id="rr-tele" style="display:none;position:absolute;inset:0;background:rgba(7,6,10,.9);flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px">
+          <span style="font-family:Silkscreen,monospace;font-size:11px;letter-spacing:.3em;color:#ff2d3f">INCOMING ATTACK</span>
+          <span id="rr-telename" style="font-family:Silkscreen,monospace;font-size:clamp(20px,4vw,32px);letter-spacing:.14em">SWORD FLING</span>
+          <span id="rr-teletip" style="font-size:13px;line-height:1.6;color:#c9c4d6;max-width:420px"></span>
+          <span id="rr-telecount" style="font-family:Silkscreen,monospace;font-size:44px;color:#ffe100;animation:rr-pop .3s ease-out">3</span>
+        </div>
+
+        <div id="rr-pauseover" style="display:none;position:absolute;inset:0;background:rgba(7,6,10,.92);flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px">
+          <span style="font-family:Silkscreen,monospace;font-size:28px;letter-spacing:.2em">PAUSED</span>
+          <button onClick="{{ onPause }}" style="border:3px solid #ffe100;background:#ffe100;color:#07060a;font-family:Silkscreen,monospace;font-size:14px;letter-spacing:.16em;padding:14px 22px;cursor:pointer" style-hover="background:#fff;border-color:#fff">RESUME</button>
+          <span style="font-size:12px;letter-spacing:.16em;color:#8d879c">OR PRESS ESC</span>
+        </div>
+
+        <div id="rr-hint" style="position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:11px;letter-spacing:.18em;color:#4d4860"></div>
+      </div>
+
+      <div id="rr-log" role="status" aria-live="polite" style="border:3px solid #332c40;border-top:none;background:#0b0910;padding:13px 15px;font-size:16px;line-height:1.4;min-height:48px;color:#f4f1ea">* Choose an action for each of them.</div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0">
+        <div id="rr-pc-kris" style="position:relative;border:3px solid #332c40;background:#0b0910;padding:12px">
+          <div id="rr-tgt-kris" style="display:none;position:absolute;top:-3px;right:-3px;z-index:4;background:#ff2d3f;color:#0a0810;font-family:Silkscreen,monospace;font-size:9px;letter-spacing:.16em;padding:4px 6px">TARGET</div>
+          <div id="rr-art-kris" style="display:flex;align-items:flex-end;justify-content:center;height:84px">
+            <svg viewBox="0 0 48 62" aria-label="The quiet one" style="height:78px;overflow:visible" class="rr-idle">
+              <g fill="#0a0810" stroke="#f4f1ea" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M12.4 58.8 C12.9 46, 14.2 35.6, 17.2 29.8 C20.2 24.6, 27.8 24.6, 30.8 29.8 C33.8 35.6, 35.1 46, 35.6 58.8 C31.6 56.4, 27.8 59.6, 24 58.2 C20.2 59.6, 16.4 56.4, 12.4 58.8 Z"/>
+                <path d="M24 9.2 C31.2 9.2, 33.6 17.4, 32.4 27.6 C28.6 24.2, 19.4 24.2, 15.6 27.6 C14.4 17.4, 16.8 9.2, 24 9.2 Z"/>
+                <path d="M36.3 31.6 C36.1 38.4, 36.7 45.4, 38.5 56 C40.3 45.4, 40.9 38.4, 40.7 31.6 Z"/>
+                <path d="M33.6 29.6 C36.5 26.7, 40.5 26.7, 43.4 29.6 C43 31.1, 42.4 31.9, 41.7 32.5 C39.8 30.3, 37.2 30.3, 35.3 32.5 C34.6 31.9, 34 31.1, 33.6 29.6 Z"/>
+                <path d="M37.4 21.6 C36.9 24.6, 36.9 26.8, 37.4 29.2 L39.6 29.2 C40.1 26.8, 40.1 24.6, 39.6 21.6 Z"/>
+                <circle cx="38.5" cy="19.7" r="2.1"/>
+              </g>
+              <path d="M19.8 21.2 C22.2 19.2, 26 18.9, 28.2 20.5 C25.9 22.6, 22 23, 19.8 21.2 Z" fill="#5ab2ff" style="filter:drop-shadow(0 0 5px #5ab2ff)"/>
+              <path d="M17.4 25.6 C20.6 22.6, 27.4 22.6, 30.6 25.6" stroke="#5ab2ff" stroke-width="1.1" opacity=".45" fill="none"/>
+              <circle cx="24" cy="29.8" r="1.9" fill="#5ab2ff" opacity=".85"/>
+              <path d="M19.2 34 C18.4 42, 18 49, 18.1 55.4" stroke="#5ab2ff" stroke-width="1.1" opacity=".4" fill="none"/>
+              <path d="M24 33.2 C23.8 41, 23.8 48.4, 24 56.4" stroke="#5ab2ff" stroke-width="1.1" opacity=".4" fill="none"/>
+              <path d="M28.8 34 C29.6 42, 30 49, 29.9 55.4" stroke="#5ab2ff" stroke-width="1.1" opacity=".4" fill="none"/>
+            </svg>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px">
+            <span style="font-family:Silkscreen,monospace;font-size:14px;letter-spacing:.14em;color:#5ab2ff">KRIS</span>
+            <span id="rr-hp-kris" style="font-size:12px;color:#8d879c">120 / 120</span>
+          </div>
+          <div style="height:13px;border:2px solid #f4f1ea;background:#3d0512;margin-top:6px">
+            <i id="rr-bar-kris" style="display:block;height:100%;width:100%;background:#ffe100;transition:width .25s"></i>
+          </div>
+          <div id="rr-tag-kris" style="min-height:16px;margin-top:7px;font-size:10px;letter-spacing:.18em;color:#8d879c"></div>
+        </div>
+        <div id="rr-pc-susie" style="position:relative;border:3px solid #332c40;background:#0b0910;padding:12px">
+          <div id="rr-tgt-susie" style="display:none;position:absolute;top:-3px;right:-3px;z-index:4;background:#ff2d3f;color:#0a0810;font-family:Silkscreen,monospace;font-size:9px;letter-spacing:.16em;padding:4px 6px">TARGET</div>
+          <div id="rr-art-susie" style="display:flex;align-items:flex-end;justify-content:center;height:84px">
+            <svg viewBox="0 0 48 62" aria-label="The loud one" style="height:78px;overflow:visible" class="rr-idle">
+              <g fill="#0a0810" stroke="#f4f1ea" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M4 58.4 C13.4 46.6, 25 31.4, 36.2 14.4 C37.8 15.4, 39.2 16.4, 40.6 17.4 C29.6 33.4, 17.8 48.8, 8.2 60.4 Z"/>
+                <path d="M35.2 10.4 C44.8 13.4, 47.2 22.6, 43.6 29.8 C40.2 24, 35.6 18.4, 30.6 15.4 C32 13.2, 33.4 11.6, 35.2 10.4 Z"/>
+                <path d="M12.6 30.4 Q9 22 7.6 15 Q11 18.4 13.8 21.4 Q13.2 13.8 14.8 7 Q17.4 12.6 19.6 17.6 Q20.6 10.6 24 4.8 Q27.4 10.6 28.4 17.6 Q30.6 12.6 33.2 7 Q34.8 13.8 34.2 21.4 Q37 18.4 40.4 15 Q39 22 35.4 30.4 Q24 25 12.6 30.4 Z"/>
+                <path d="M12.6 30.4 C16.2 25.6, 31.8 25.6, 35.4 30.4 C36.7 41, 36.9 51, 36.7 59.6 C34.6 55.4, 32.6 59.8, 30.3 55.8 C28.1 60, 25.9 54.8, 23.7 59.4 C21.5 54.8, 19.3 60, 17.1 55.8 C14.8 59.8, 12.8 55.4, 10.7 59.6 C10.5 51, 10.7 41, 12.6 30.4 Z"/>
+                <path d="M12.7 30.2 C9.6 30.8, 7.2 32.8, 6.8 35.6 C7.3 37.7, 8.3 39, 9.6 39.6 C11.2 37.2, 12.6 34.8, 13.4 33.2 Z"/>
+                <path d="M35.3 30.2 C38.4 30.8, 40.8 32.8, 41.2 35.6 C40.7 37.7, 39.7 39, 38.4 39.6 C36.8 37.2, 35.4 34.8, 34.6 33.2 Z"/>
+              </g>
+              <path d="M14.8 26.8 C16.8 24.8, 19.8 24.4, 21.4 25.8 C19.4 27.8, 16.4 28.4, 14.8 26.8 Z" fill="#c46ee0" style="filter:drop-shadow(0 0 5px #c46ee0)"/>
+              <path d="M33.2 26.8 C31.2 24.8, 28.2 24.4, 26.6 25.8 C28.6 27.8, 31.6 28.4, 33.2 26.8 Z" fill="#c46ee0" style="filter:drop-shadow(0 0 5px #c46ee0)"/>
+              <path d="M14.4 37.2 C20.8 39.4, 27.2 39.4, 33.6 37.2" stroke="#c46ee0" stroke-width="1.8" opacity=".8" fill="none"/>
+              <path d="M20 42 C19.2 48, 19 52.4, 19.2 56" stroke="#c46ee0" stroke-width="1.1" opacity=".45" fill="none"/>
+              <path d="M28 42 C28.8 48, 29 52.4, 28.8 56" stroke="#c46ee0" stroke-width="1.1" opacity=".45" fill="none"/>
+            </svg>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px">
+            <span style="font-family:Silkscreen,monospace;font-size:14px;letter-spacing:.14em;color:#c46ee0">SUSIE</span>
+            <span id="rr-hp-susie" style="font-size:12px;color:#8d879c">135 / 135</span>
+          </div>
+          <div style="height:13px;border:2px solid #f4f1ea;background:#3d0512;margin-top:6px">
+            <i id="rr-bar-susie" style="display:block;height:100%;width:100%;background:#ffe100;transition:width .25s"></i>
+          </div>
+          <div id="rr-tag-susie" style="min-height:16px;margin-top:7px;font-size:10px;letter-spacing:.18em;color:#8d879c"></div>
+        </div>
+        <div id="rr-pc-ralsei" style="position:relative;border:3px solid #332c40;background:#0b0910;padding:12px">
+          <div id="rr-tgt-ralsei" style="display:none;position:absolute;top:-3px;right:-3px;z-index:4;background:#ff2d3f;color:#0a0810;font-family:Silkscreen,monospace;font-size:9px;letter-spacing:.16em;padding:4px 6px">TARGET</div>
+          <div id="rr-art-ralsei" style="display:flex;align-items:flex-end;justify-content:center;height:84px">
+            <svg viewBox="0 0 48 62" aria-label="The soft one" style="height:78px;overflow:visible" class="rr-idle">
+              <path d="M39.6 17.4 C40.3 30, 40.3 45, 39.4 57.8" stroke="#f4f1ea" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <g fill="#0a0810" stroke="#f4f1ea" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M13.6 59 C13.8 47, 14.6 38.2, 16.4 32.8 C19.4 28.4, 28.6 28.4, 31.6 32.8 C33.4 38.2, 34.2 47, 34.4 59 C30.6 57, 27 60.2, 24 58.4 C21 60.2, 17.4 57, 13.6 59 Z"/>
+                <path d="M26.4 1.8 C26.1 4.6, 26.8 7, 28 9.8 C29.9 14.4, 31.1 19.4, 31.9 24 C27.3 22.5, 20.7 22.5, 16.1 24 C17.1 18.9, 18.7 13, 20.7 8.4 C22.1 5.1, 24.3 2.7, 26.4 1.8 Z"/>
+                <path d="M9.4 25.2 C11.5 21.6, 18 20.3, 24 20.3 C30 20.3, 36.5 21.6, 38.6 25.2 C36 28.7, 30 30.3, 24 30.3 C18 30.3, 12 28.7, 9.4 25.2 Z"/>
+              </g>
+              <circle cx="39.7" cy="13.6" r="4.3" fill="#6fe07a" opacity=".9" style="filter:drop-shadow(0 0 7px #6fe07a)"/>
+              <circle cx="38.3" cy="12.2" r="1.3" fill="#eaffea" opacity=".8"/>
+              <path d="M16.6 33.4 C20.4 37.4, 27.6 37.4, 31.4 33.4 C31.6 35.6, 31.5 37.2, 31.3 38.6 C27.4 42.4, 20.6 42.4, 16.7 38.6 C16.5 37.2, 16.4 35.6, 16.6 33.4 Z" fill="#6fe07a" opacity=".85" stroke="#f4f1ea" stroke-width="1.2" stroke-linejoin="round"/>
+              <path d="M18.6 45 C18 50, 17.8 54, 18 57.6" stroke="#6fe07a" stroke-width="1.1" opacity=".5" fill="none"/>
+              <path d="M29.4 45 C30 50, 30.2 54, 30 57.6" stroke="#6fe07a" stroke-width="1.1" opacity=".5" fill="none"/>
+              <path d="M25.6 4 C27.2 10, 28.8 16, 29.6 22.2" stroke="#6fe07a" stroke-width="1.1" opacity=".45" fill="none"/>
+              <circle cx="20.6" cy="29.2" r="1.9" fill="#6fe07a" style="filter:drop-shadow(0 0 4px #6fe07a)"/>
+              <circle cx="27.4" cy="29.2" r="1.9" fill="#6fe07a" style="filter:drop-shadow(0 0 4px #6fe07a)"/>
+            </svg>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px">
+            <span style="font-family:Silkscreen,monospace;font-size:14px;letter-spacing:.14em;color:#6fe07a">RALSEI</span>
+            <span id="rr-hp-ralsei" style="font-size:12px;color:#8d879c">100 / 100</span>
+          </div>
+          <div style="height:13px;border:2px solid #f4f1ea;background:#3d0512;margin-top:6px">
+            <i id="rr-bar-ralsei" style="display:block;height:100%;width:100%;background:#ffe100;transition:width .25s"></i>
+          </div>
+          <div id="rr-tag-ralsei" style="min-height:16px;margin-top:7px;font-size:10px;letter-spacing:.18em;color:#8d879c"></div>
+        </div>
+      </div>
+
+      <div style="border:3px solid #f4f1ea;background:#0b0910;padding:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+          <span id="rr-turnlabel" style="font-family:Silkscreen,monospace;font-size:14px;letter-spacing:.18em">CHOOSING FOR: KRIS</span>
+          <span style="display:flex;gap:7px;align-items:center">
+            <i id="rr-dot-0" style="display:block;width:13px;height:13px;border:2px solid #ffe100;background:#ffe100"></i>
+            <i id="rr-dot-1" style="display:block;width:13px;height:13px;border:2px solid #332c40"></i>
+            <i id="rr-dot-2" style="display:block;width:13px;height:13px;border:2px solid #332c40"></i>
+          </span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+          <button id="rr-b-FIGHT" onClick="{{ onFight }}" style="position:relative;border:3px solid #f4f1ea;background:#0b0910;color:#f4f1ea;padding:20px 14px 16px;cursor:pointer;text-align:left;min-height:96px" style-hover="background:rgba(255,225,0,.12);border-color:#ffe100">
+            <span style="position:absolute;top:8px;right:10px;font-size:10px;letter-spacing:.1em;border:2px solid #4d4860;padding:2px 6px;color:#8d879c">1</span>
+            <span id="rr-l-FIGHT" style="display:block;font-family:Silkscreen,monospace;font-size:17px;letter-spacing:.14em">FIGHT</span>
+            <span id="rr-e-FIGHT" style="display:block;font-size:11px;line-height:1.5;margin-top:8px;color:#8d879c">Timing strike &mdash; up to 30 damage</span>
+          </button>
+          <button id="rr-b-DEFEND" onClick="{{ onDefend }}" style="position:relative;border:3px solid #f4f1ea;background:#0b0910;color:#f4f1ea;padding:20px 14px 16px;cursor:pointer;text-align:left;min-height:96px" style-hover="background:rgba(255,225,0,.12);border-color:#ffe100">
+            <span style="position:absolute;top:8px;right:10px;font-size:10px;letter-spacing:.1em;border:2px solid #4d4860;padding:2px 6px;color:#8d879c">2</span>
+            <span id="rr-l-DEFEND" style="display:block;font-family:Silkscreen,monospace;font-size:17px;letter-spacing:.14em">DEFEND</span>
+            <span id="rr-e-DEFEND" style="display:block;font-size:11px;line-height:1.5;margin-top:8px;color:#8d879c">Halve the damage this member takes</span>
+          </button>
+          <button id="rr-b-SPECIAL" onClick="{{ onSpecial }}" style="position:relative;border:3px solid #f4f1ea;background:#0b0910;color:#f4f1ea;padding:20px 14px 16px;cursor:pointer;text-align:left;min-height:96px" style-hover="background:rgba(255,225,0,.12);border-color:#ffe100">
+            <span style="position:absolute;top:8px;right:10px;font-size:10px;letter-spacing:.1em;border:2px solid #4d4860;padding:2px 6px;color:#8d879c">3</span>
+            <span id="rr-l-SPECIAL" style="display:block;font-family:Silkscreen,monospace;font-size:17px;letter-spacing:.14em">RALLY</span>
+            <span id="rr-e-SPECIAL" style="display:block;font-size:11px;line-height:1.5;margin-top:8px;color:#8d879c">Guard the whole party</span>
+          </button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap">
+          <span id="rr-hintline" style="font-size:12px;letter-spacing:.1em;color:#8d879c">Press 1, 2 or 3 &mdash; or click a card.</span>
+          <button id="rr-back" onClick="{{ onUndo }}" style="border:3px solid #332c40;background:#0b0910;color:#8d879c;font-size:12px;letter-spacing:.16em;padding:12px 16px;cursor:pointer" style-hover="border-color:#ffe100;color:#f4f1ea">UNDO</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="rr-result" data-screen-label="Result" style="display:none;border:3px solid #f4f1ea;background:#0b0910;box-shadow:9px 9px 0 rgba(123,75,214,.32);padding:46px 28px 36px;text-align:center">
+      <div id="rr-res-kicker" style="font-family:Silkscreen,monospace;font-size:11px;letter-spacing:.34em;color:#9a7be0">THE FOUNTAIN</div>
+      <h2 id="rr-res-title" style="font-family:Silkscreen,monospace;font-size:clamp(30px,6vw,58px);letter-spacing:.12em;margin:16px 0 10px">VICTORY</h2>
+      <p id="rr-res-blurb" style="font-size:15px;line-height:1.6;color:#c9c4d6;max-width:520px;margin:0 auto 34px"></p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;max-width:660px;margin:0 auto 34px">
+        <div style="border:3px solid #332c40;padding:16px 12px">
+          <div id="rr-res-rounds" style="font-family:Silkscreen,monospace;font-size:26px;color:#ffe100">1</div>
+          <div style="font-size:10px;letter-spacing:.2em;color:#8d879c;margin-top:8px">ROUNDS</div>
+        </div>
+        <div style="border:3px solid #332c40;padding:16px 12px">
+          <div id="rr-res-perfect" style="font-family:Silkscreen,monospace;font-size:26px;color:#ffe100">0</div>
+          <div style="font-size:10px;letter-spacing:.2em;color:#8d879c;margin-top:8px">PERFECT HITS</div>
+        </div>
+        <div style="border:3px solid #332c40;padding:16px 12px">
+          <div id="rr-res-hits" style="font-family:Silkscreen,monospace;font-size:26px;color:#ff2d3f">0</div>
+          <div style="font-size:10px;letter-spacing:.2em;color:#8d879c;margin-top:8px">HITS TAKEN</div>
+        </div>
+        <div style="border:3px solid #332c40;padding:16px 12px">
+          <div id="rr-res-diff" style="font-family:Silkscreen,monospace;font-size:26px;color:#9a7be0">NORMAL</div>
+          <div style="font-size:10px;letter-spacing:.2em;color:#8d879c;margin-top:8px">DIFFICULTY</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <button onClick="{{ onRetry }}" style="border:3px solid #ffe100;background:#ffe100;color:#07060a;font-family:Silkscreen,monospace;font-size:16px;letter-spacing:.16em;padding:18px 28px;cursor:pointer" style-hover="background:#fff;border-color:#fff">FIGHT AGAIN</button>
+        <button onClick="{{ onTitle }}" style="border:3px solid #f4f1ea;background:#0b0910;color:#f4f1ea;font-family:Silkscreen,monospace;font-size:14px;letter-spacing:.16em;padding:18px 22px;cursor:pointer" style-hover="background:rgba(255,225,0,.12);border-color:#ffe100">TITLE SCREEN</button>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showBossHp&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Friendliness&quot;},&quot;startDifficulty&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;EASY&quot;,&quot;NORMAL&quot;,&quot;HARD&quot;],&quot;default&quot;:&quot;EASY&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Friendliness&quot;},&quot;typewriter&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Feel&quot;},&quot;screenShake&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Feel&quot;},&quot;music&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Sound&quot;},&quot;sfx&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Sound&quot;},&quot;startTheme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;VOID&quot;,&quot;EMBER&quot;,&quot;FROST&quot;,&quot;ROT&quot;,&quot;BONE&quot;,&quot;STATIC&quot;,&quot;CUSTOM&quot;],&quot;default&quot;:&quot;VOID&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Look&quot;}}">
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    this.THEMES = {
+      VOID:   { base:'#07060a', bloom:'rgba(123,75,214,.22)',  shadow:'rgba(123,75,214,.32)',  scan:.06, scanCol:'#ffffff', tint:'#9a7be0', note:'Purple bloom over near-black. The original.' },
+      EMBER:  { base:'#0b0503', bloom:'rgba(255,92,30,.20)',   shadow:'rgba(255,92,30,.30)',   scan:.05, scanCol:'#ffd6b0', tint:'#ff7a3c', note:'Warm dark, orange glow at the horizon.' },
+      FROST:  { base:'#03080d', bloom:'rgba(60,170,255,.20)',  shadow:'rgba(60,170,255,.28)',  scan:.08, scanCol:'#cfe8ff', tint:'#5ab2ff', note:'Cold blue, sharp scanlines.' },
+      ROT:    { base:'#050a05', bloom:'rgba(110,220,120,.17)', shadow:'rgba(110,220,120,.26)', scan:.05, scanCol:'#d8ffd8', tint:'#6fe07a', note:'Sickly green, low and damp.' },
+      BONE:   { base:'#0d0d0f', bloom:'rgba(244,241,234,.13)', shadow:'rgba(244,241,234,.22)', scan:.11, scanCol:'#ffffff', tint:'#c9c4d6', note:'Pale grey wash, high contrast.' },
+      STATIC: { base:'#050505', bloom:'rgba(255,255,255,.06)', shadow:'rgba(255,255,255,.18)', scan:.17, scanCol:'#ffffff', tint:'#8d879c', note:'Almost no color. Heavy interference.' },
+      CUSTOM: { base:'#07060a', bloom:'rgba(123,75,214,.22)', shadow:'rgba(123,75,214,.32)', scan:.06, scanCol:'#ffffff', tint:'#9a7be0', note:'Your own colors \u2014 pick a base and a glow.' }
+    };
+    this.CPRESETS = [
+      { base:'#170a06', glow:'#ff8a3c', scan:5,  name:'SUNSET' },
+      { base:'#04090f', glow:'#31e6ff', scan:12, name:'NEON' },
+      { base:'#150818', glow:'#ff5fa2', scan:4,  name:'CANDY' },
+      { base:'#e8e4da', glow:'#5a4bd6', scan:9,  name:'PAPER' }
+    ];
+    this.CDEFAULT = { base:'#07060a', glow:'#7b4bd6', scan:6 };
+    this.custom = Object.assign({}, this.CDEFAULT);
+    this.theme = 'VOID';
+    this.DIFF = {
+      EASY:   { needle:1.5, perfect:8, good:22, spawn:20, hit:12, dur1:6000, dur2:7000, heal:45, mult:1.3,  bspeed:.78,
+                warn:26, burst:1, galGap:.285, galLead:34, galDual:0,   galDrift:.45, carExtra:0, carPulse:0,   galWaves:2.1, galVert:.22, galSpeed:1, smash:1.25, carPair:0, carSpin:1, carFollow:0, carDmg:1 },
+      NORMAL: { needle:2.3, perfect:5, good:16, spawn:15, hit:20, dur1:7000, dur2:9000, heal:30, mult:1,    bspeed:1,
+                warn:18, burst:2, galGap:.275, galLead:33, galDual:0,   galDrift:0,   carExtra:0, carPulse:0,   galWaves:1.8, galVert:.20, galSpeed:1, smash:1.25, carPair:0, carSpin:1, carFollow:0, carDmg:1 },
+      HARD:   { needle:4.3, perfect:2.4, good:9, spawn:8, hit:32, dur1:9000, dur2:11000, heal:20, mult:.8, bspeed:1.4,
+                warn:9, burst:3, galGap:.16, galLead:14, galDual:.55, galDrift:.75, carExtra:2, carPulse:.14, galWaves:3.0, galVert:.35, galSpeed:1, smash:.88, carPair:1, carSpin:3.3, carFollow:.11, carDmg:2 }
+    };
+    this.ROSTER = [
+      { id:'kris',   name:'KRIS',   max:120, color:'#5ab2ff', special:'RALLY', sfx:'Guard the whole party this round' },
+      { id:'susie',  name:'SUSIE',  max:135, color:'#c46ee0', special:'SMASH', sfx:'Double damage, tiny perfect zone' },
+      { id:'ralsei', name:'RALSEI', max:100, color:'#6fe07a', special:'HEAL',  sfx:'Restore HP to the weakest ally' }
+    ];
+    this.INTRO = [
+      { who:'', text:'* The fountain roars. Something is standing at the bottom of it.' },
+      { who:'', text:'* A tall shape. Facing away. It does not move.' },
+      { who:'SUSIE', color:'#c46ee0', text:'hey. big guy.' },
+      { who:'', text:'* The Knight turns around.', turn:true },
+      { who:'', text:'* THE KNIGHT blocks the way!' }
+    ];
+    this.SPRITES = { kris:'', susie:'', ralsei:'', knight:'' };
+    this.diff = 'NORMAL';
+    this.scene = 'title';
+    this.line = 0;
+    this.selecting = false;
+    this.paused = false;
+    this.striking = false;
+    this.target = null;
+    this.muted = false;
+    this.atkIx = 0;
+    this.musicPhase = 0;
+    this.mstep = 0;
+    // ~147 BPM in sixteenths. A phrygian: the flat-2nd is where the menace lives.
+    // Phase 2 reuses the same note numbers and transposes up a semitone via xp.
+    this.MUSIC = {
+      1: { ms:102, xp:1, drone:55, creak:.012,
+           bass:[55,110,55,110,   55,110,58.27,110,   55,110,55,110,   51.91,103.83,55,110,
+                 55,110,55,110,   55,110,58.27,110,   65.41,130.81,61.74,123.47,   58.27,116.54,55,110],
+           lead:[440,523.25,659.25,523.25,   440,523.25,659.25,783.99,   466.16,554.37,698.46,554.37,   440,523.25,622.25,659.25,
+                 440,587.33,698.46,587.33,   440,523.25,659.25,880,      830.61,783.99,659.25,587.33,   523.25,493.88,466.16,440],
+           kick: [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,1,0],
+           snare:[0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+           hat:  [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1] },
+      2: { ms:92, xp:1.05946, drone:58.27, creak:.03,
+           bass:[55,110,55,110,   51.91,103.83,55,110,   55,110,55,110,   58.27,116.54,61.74,123.47,
+                 55,110,55,110,   51.91,103.83,55,110,   65.41,130.81,69.30,138.59,   73.42,146.83,77.78,155.56],
+           lead:[880,1046.5,1318.51,1046.5,   880,1046.5,1318.51,1567.98,   932.33,1108.73,1396.91,1108.73,   880,1046.5,1244.51,1318.51,
+                 880,1174.66,1396.91,1174.66, 880,1046.5,1318.51,1760,      1661.22,1567.98,1318.51,1174.66,  1046.5,987.77,932.33,880],
+           kick: [1,0,0,1, 1,0,0,0, 1,0,0,1, 1,0,1,0],
+           snare:[0,0,0,0, 1,0,0,0, 0,0,1,0, 1,0,0,1],
+           hat:  [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1] }
+    };
+  }
+
+  renderVals(){
+    const vals = {
+      onEasy:   () => this.setDiff('EASY'),
+      onNormal: () => this.setDiff('NORMAL'),
+      onHard:   () => this.setDiff('HARD'),
+      onStart:  () => this.startGame(),
+      onHowto:  () => this.openHowto(),
+      onHowtoClose: () => this.go(this.prev || 'title'),
+      onAdvance: (e) => { if (e && e.target && e.target.closest('button')) return; this.advance(); },
+      onSkip:   () => this.startBattle(),
+      onFight:  () => this.act('FIGHT'),
+      onDefend: () => this.act('DEFEND'),
+      onSpecial:() => this.act('SPECIAL'),
+      onUndo:   () => this.undo(),
+      onStrike: () => this.strike(),
+      onPause:  () => this.togglePause(),
+      onAudio:  () => this.toggleAudio(),
+      onRestart:() => this.startBattle(),
+      onRetry:  () => this.startBattle(),
+      onTitle:  () => this.go('title'),
+      onCustom: () => this.readCustom(),
+      onCReset: () => this.applyCustom(this.CDEFAULT)
+    };
+    Object.keys(this.THEMES).forEach(k => { vals['onT' + k] = () => this.setTheme(k); });
+    this.CPRESETS.forEach((p, i) => { vals['onCPreset' + i] = () => this.applyCustom(p); });
+    return vals;
+  }
+
+  componentDidMount(){
+    const d = this.props.startDifficulty;
+    if (this.DIFF[d]) this.diff = d;
+    this.paintDiff();
+    this.loadCustom();
+    this.paintCustom();
+    const th = this.props.startTheme;
+    this.setTheme(this.THEMES[th] ? th : 'VOID');
+    this.applySprites();
+    if (this.props.showBossHp === false) { const w = this.el('rr-bosswrap'); if (w) w.style.visibility = 'hidden'; }
+    this.keyHandler = (e) => this.onKey(e);
+    window.addEventListener('keydown', this.keyHandler);
+  }
+  componentWillUnmount(){
+    window.removeEventListener('keydown', this.keyHandler);
+    clearInterval(this.ti);
+    this.stopDodge = true;
+    this.stopMusic();
+    if (this.actx) { try { this.actx.close(); } catch(e){} this.actx = null; }
+  }
+
+  el(id){ return document.getElementById(id); }
+  txt(id, s){ const n = this.el(id); if (n) n.textContent = s; }
+  log(s){ this.txt('rr-log', s); }
+
+  shake(){
+    if (this.props.screenShake === false) return;
+    const st = this.el('rr-stage'); if (!st) return;
+    st.classList.remove('rr-shake'); void st.offsetWidth; st.classList.add('rr-shake');
+  }
+
+  go(name){
+    this.scene = name;
+    ['title','howto','intro','battle','result'].forEach(s => {
+      const n = this.el('rr-' + s); if (n) n.style.display = (s === name ? 'block' : 'none');
+    });
+  }
+  openHowto(){ if (this.scene !== 'howto') this.prev = this.scene; this.go('howto'); }
+
+  /* ---------- custom backdrop ---------- */
+  hexA(hex, a){
+    const h = (hex || '').replace('#', '');
+    const n = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+    const v = parseInt(n, 16);
+    if (isNaN(v) || n.length !== 6) return 'rgba(154,123,224,' + a + ')';
+    return 'rgba(' + ((v >> 16) & 255) + ',' + ((v >> 8) & 255) + ',' + (v & 255) + ',' + a + ')';
+  }
+  lum(hex){
+    const h = (hex || '').replace('#', '');
+    const n = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+    const v = parseInt(n, 16);
+    if (isNaN(v) || n.length !== 6) return 0;
+    return (0.299 * ((v >> 16) & 255) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255)) / 255;
+  }
+  syncCustom(){
+    const c = this.custom, t = this.THEMES.CUSTOM;
+    t.base = c.base;
+    t.bloom = this.hexA(c.glow, .24);
+    t.shadow = this.hexA(c.glow, .34);
+    t.tint = c.glow;
+    t.scan = (c.scan || 0) / 100;
+    t.scanCol = this.lum(c.base) > .5 ? '#000000' : '#ffffff';
+    t.note = 'Your own colors \u2014 base ' + c.base.toUpperCase() + ', glow ' + c.glow.toUpperCase() + '.';
+  }
+  readCustom(){
+    const b = this.el('rr-c-base'), g = this.el('rr-c-glow'), s = this.el('rr-c-scan');
+    if (b) this.custom.base = b.value;
+    if (g) this.custom.glow = g.value;
+    if (s) this.custom.scan = +s.value;
+    this.saveCustom();
+    this.paintCustom();
+    this.setTheme('CUSTOM');
+  }
+  applyCustom(src){
+    this.custom = { base:src.base, glow:src.glow, scan:src.scan };
+    this.saveCustom();
+    this.paintCustom();
+    this.setTheme('CUSTOM');
+    this.sfx('select');
+  }
+  paintCustom(){
+    const c = this.custom;
+    const b = this.el('rr-c-base'), g = this.el('rr-c-glow'), s = this.el('rr-c-scan');
+    if (b) b.value = c.base;
+    if (g) g.value = c.glow;
+    if (s) s.value = c.scan;
+    this.txt('rr-c-basehex', c.base.toUpperCase());
+    this.txt('rr-c-glowhex', c.glow.toUpperCase());
+    this.txt('rr-c-scanval', c.scan);
+    const bh = this.el('rr-c-basehex'), gh = this.el('rr-c-glowhex');
+    if (bh) bh.style.color = '#c9c4d6';
+    if (gh) gh.style.color = c.glow;
+    [b, g].forEach(i => { if (i) i.style.borderColor = '#4d4860'; });
+  }
+  saveCustom(){
+    try { localStorage.setItem('rr-custom-backdrop', JSON.stringify(this.custom)); } catch(e){}
+  }
+  loadCustom(){
+    try {
+      const raw = localStorage.getItem('rr-custom-backdrop');
+      if (!raw) return;
+      const v = JSON.parse(raw);
+      if (v && /^#[0-9a-f]{6}$/i.test(v.base || '') && /^#[0-9a-f]{6}$/i.test(v.glow || '')){
+        this.custom = { base:v.base, glow:v.glow, scan: Math.max(0, Math.min(26, +v.scan || 0)) };
+      }
+    } catch(e){}
+  }
+
+  setTheme(k){
+    if (k === 'CUSTOM') this.syncCustom();
+    const t = this.THEMES[k];
+    if (!t) return;
+    this.theme = k;
+    const root = this.el('rr-root');
+    if (root){
+      root.style.transition = 'background-color .45s ease';
+      root.style.backgroundColor = t.base;
+      root.style.backgroundImage = 'radial-gradient(ellipse 70% 50% at 50% -5%,' + t.bloom + ',transparent 70%)';
+    }
+    const scan = this.el('rr-scan');
+    if (scan){
+      scan.style.opacity = t.scan;
+      scan.style.background = 'repeating-linear-gradient(180deg,' + t.scanCol + ' 0 1px,transparent 1px 3px)';
+    }
+    const stage = this.el('rr-stage');
+    if (stage) Array.prototype.forEach.call(stage.querySelectorAll('section'), sec => {
+      sec.style.boxShadow = '9px 9px 0 ' + t.shadow;
+    });
+    const kick = this.el('rr-kicker');
+    if (kick) kick.style.color = t.tint;
+    const grid = this.el('rr-grid');
+    if (grid){
+      const g = this.hexA(t.tint, .16);
+      grid.style.backgroundImage = 'linear-gradient(90deg,' + g + ' 1px,transparent 1px),linear-gradient(180deg,' + g + ' 1px,transparent 1px)';
+    }
+    this.txt('rr-tdesc', t.note);
+    this.paintTheme();
+  }
+  paintTheme(){
+    const panel = this.el('rr-custom');
+    if (panel) panel.style.display = this.theme === 'CUSTOM' ? 'block' : 'none';
+    Object.keys(this.THEMES).forEach(k => {
+      const b = this.el('rr-t-' + k);
+      if (!b) return;
+      const on = k === this.theme;
+      b.style.borderColor = on ? '#ffe100' : '#332c40';
+      b.style.background = on ? 'rgba(255,225,0,.12)' : 'transparent';
+      b.style.color = on ? '#f4f1ea' : '#8d879c';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  setDiff(k){ this.diff = k; this.paintDiff(); }
+  paintDiff(){
+    ['EASY','NORMAL','HARD'].forEach(k => {
+      const b = this.el('rr-d-' + k), n = this.el('rr-dn-' + k); if (!b) return;
+      const on = k === this.diff;
+      b.style.borderColor = on ? '#ffe100' : '#332c40';
+      b.style.background = on ? 'rgba(255,225,0,.12)' : '#0b0910';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (n) n.style.color = on ? '#c9c4d6' : '#8d879c';
+    });
+  }
+
+  spriteEl(id){
+    const slot = this.el('rr-art-' + id);
+    return slot ? slot.querySelector('svg') : null;
+  }
+  paintSprite(p){
+    const svg = this.spriteEl(p.id);
+    if (!svg) return;
+    const down = p.hp <= 0;
+    svg.style.transition = 'transform .4s ease, opacity .4s ease, filter .25s ease';
+    svg.style.opacity = down ? .28 : 1;
+    svg.style.transformOrigin = '50% 100%';
+    svg.style.transform = down ? 'translateY(9px) rotate(-15deg)' : 'none';
+    svg.style.filter = down ? 'grayscale(1) brightness(.6)'
+                     : p.guarding ? 'drop-shadow(0 0 8px ' + p.color + ')'
+                     : 'none';
+    svg.classList.toggle('rr-idle', !down);
+  }
+  flinch(id){
+    const svg = this.spriteEl(id);
+    if (!svg || this.props.screenShake === false) return;
+    svg.classList.remove('rr-flinch');
+    void svg.getBoundingClientRect();
+    svg.classList.add('rr-flinch');
+    setTimeout(() => svg.classList.remove('rr-flinch'), 470);
+  }
+  knightFlinch(){
+    const k = this.el('rr-knight');
+    if (!k || this.props.screenShake === false) return;
+    k.style.transition = 'transform .09s ease-out, filter .09s ease-out';
+    k.style.transform = 'translate(6px,-3px)';
+    k.style.filter = 'brightness(2.6)';
+    setTimeout(() => { k.style.transform = 'none'; k.style.filter = 'none'; }, 95);
+  }
+  applySprites(){
+    ['kris','susie','ralsei'].forEach(id => {
+      const src = this.SPRITES[id]; if (!src) return;
+      const slot = this.el('rr-art-' + id);
+      if (slot) slot.innerHTML = '<img src="' + src + '" alt="' + id + '" style="max-height:78px;max-width:100%;image-rendering:pixelated">';
+    });
+    if (this.SPRITES.knight){
+      const k = this.el('rr-knight');
+      if (k) k.outerHTML = '<img id="rr-knight" src="' + this.SPRITES.knight + '" alt="The Knight" style="height:250px;image-rendering:pixelated;animation:rr-breathe 4.5s ease-in-out infinite">';
+    }
+  }
+
+
+  /* ---------- audio ---------- */
+  initAudio(){
+    if (this.actx || this.audioFailed) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC){ this.audioFailed = true; return; }
+      const a = new AC();
+      this.actx = a;
+      this.master = a.createGain(); this.master.gain.value = .9; this.master.connect(a.destination);
+      this.sfxBus = a.createGain(); this.sfxBus.gain.value = .55; this.sfxBus.connect(this.master);
+      this.musBus = a.createGain(); this.musBus.gain.value = 0;
+      this.musFilt = a.createBiquadFilter(); this.musFilt.type = 'lowpass'; this.musFilt.frequency.value = 2700; this.musFilt.Q.value = .6;
+      this.musBus.connect(this.musFilt); this.musFilt.connect(this.master);
+    } catch(e){ this.audioFailed = true; }
+  }
+  resumeAudio(){
+    this.initAudio();
+    if (this.actx && this.actx.state === 'suspended') this.actx.resume();
+  }
+  tone(o){
+    if (this.muted || !this.actx) return;
+    const a = this.actx, t0 = a.currentTime + (o.delay || 0), dur = o.dur || .12;
+    const osc = a.createOscillator(), g = a.createGain();
+    osc.type = o.type || 'square';
+    osc.frequency.setValueAtTime(o.f, t0);
+    if (o.f2) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.f2), t0 + dur);
+    const vol = o.vol == null ? .3 : o.vol;
+    g.gain.setValueAtTime(.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + .008);
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    osc.connect(g); g.connect(o.bus || this.sfxBus);
+    osc.start(t0); osc.stop(t0 + dur + .03);
+  }
+  noise(dur, vol, cut, bus, mode){
+    if (this.muted || !this.actx) return;
+    const a = this.actx, n = Math.max(1, Math.floor(a.sampleRate * dur));
+    const buf = a.createBuffer(1, n, a.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const src = a.createBufferSource(); src.buffer = buf;
+    const f = a.createBiquadFilter(); f.type = mode || 'lowpass'; f.frequency.value = cut || 1400;
+    const g = a.createGain(); g.gain.value = vol == null ? .25 : vol;
+    src.connect(f); f.connect(g); g.connect(bus || this.sfxBus);
+    src.start();
+  }
+  sfx(name){
+    if (this.muted || this.props.sfx === false) return;
+    this.initAudio();
+    if (!this.actx) return;
+    const T = (o) => this.tone(o);
+    switch (name){
+      case 'select':  T({ f:520, f2:780, dur:.09, vol:.26 }); break;
+      case 'undo':    T({ f:420, f2:190, dur:.13, vol:.22 }); break;
+      case 'swing':   this.noise(.11, .22, 2400); break;
+      case 'perfect': T({ f:660, dur:.07, vol:.3 }); T({ f:990, dur:.07, vol:.3, delay:.07 }); T({ f:1320, dur:.24, vol:.28, delay:.14 }); break;
+      case 'good':    T({ f:523, dur:.07, vol:.27 }); T({ f:784, dur:.15, vol:.24, delay:.07 }); break;
+      case 'graze':   T({ f:210, f2:150, dur:.14, vol:.22, type:'triangle' }); break;
+      case 'heal':    T({ f:523.25, dur:.11, vol:.22, type:'triangle' }); T({ f:659.25, dur:.11, vol:.22, type:'triangle', delay:.1 }); T({ f:783.99, dur:.22, vol:.22, type:'triangle', delay:.2 }); break;
+      case 'guard':   T({ f:175, f2:300, dur:.17, vol:.24, type:'triangle' }); break;
+      case 'hurt':    this.noise(.18, .3, 900); T({ f:160, f2:60, dur:.2, vol:.3, type:'sawtooth' }); break;
+      case 'down':    T({ f:300, f2:70, dur:.55, vol:.3, type:'sawtooth' }); break;
+      case 'tele':    T({ f:120, dur:.2, vol:.3, type:'sawtooth' }); this.noise(.22, .16, 420); break;
+      case 'count':   T({ f:880, dur:.06, vol:.24 }); break;
+      case 'phase':   T({ f:110, f2:52, dur:.95, vol:.35, type:'sawtooth' }); this.noise(.95, .2, 320); break;
+      case 'victory': [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => T({ f, dur:.32, vol:.28, delay:i * .14 })); break;
+      case 'defeat':  [392, 349.23, 293.66, 196].forEach((f, i) => T({ f, dur:.5, vol:.28, delay:i * .22, type:'triangle' })); break;
+    }
+  }
+  startDrone(f){
+    if (!this.actx || !f) return;
+    this.stopDrone();
+    const a = this.actx;
+    const g = a.createGain();
+    g.gain.value = 0;
+    g.connect(this.musBus);
+    const oscs = [[f, 'sawtooth'], [f * 1.0045, 'sawtooth'], [f / 2, 'sine']].map(pair => {
+      const o = a.createOscillator();
+      o.type = pair[1];
+      o.frequency.value = pair[0];
+      o.connect(g); o.start();
+      return o;
+    });
+    // slow swell so the drone breathes instead of sitting flat
+    const lfo = a.createOscillator(), lg = a.createGain();
+    lfo.type = 'sine'; lfo.frequency.value = .09; lg.gain.value = .055;
+    lfo.connect(lg); lg.connect(g.gain); lfo.start();
+    const now = a.currentTime;
+    g.gain.setValueAtTime(.0001, now);
+    g.gain.linearRampToValueAtTime(.10, now + 2.2);
+    this.drone = { g, oscs, lfo };
+  }
+  stopDrone(){
+    if (!this.drone || !this.actx) return;
+    const d = this.drone, now = this.actx.currentTime;
+    d.g.gain.cancelScheduledValues(now);
+    d.g.gain.setValueAtTime(d.g.gain.value, now);
+    d.g.gain.linearRampToValueAtTime(0, now + .9);
+    d.oscs.forEach(o => { try { o.stop(now + 1.1); } catch(e){} });
+    try { d.lfo.stop(now + 1.1); } catch(e){}
+    this.drone = null;
+  }
+  startMusic(phase){
+    if (this.props.music === false || this.muted) return;
+    this.initAudio();
+    if (!this.actx) return;
+    const m = this.MUSIC[phase];
+    if (!m) return;
+    clearInterval(this.musTimer);
+    this.musicPhase = phase;
+    this.mstep = 0;
+    const g = this.musBus.gain, now = this.actx.currentTime;
+    g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(.36, now + 1.4);
+    this.startDrone(m.drone);
+    this.musTimer = setInterval(() => this.musicStep(), m.ms);
+  }
+  stopMusic(){
+    clearInterval(this.musTimer);
+    this.musTimer = null;
+    this.stopDrone();
+    if (!this.actx || !this.musBus) return;
+    const g = this.musBus.gain, now = this.actx.currentTime;
+    g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(0, now + .6);
+  }
+  musicStep(){
+    const m = this.MUSIC[this.musicPhase];
+    if (!m || !this.actx || this.muted || this.paused) return;
+    const st = this.mstep++;
+    const i = st % 32, j = st % 16, xp = m.xp || 1;
+
+    // bass: short, hard, relentless
+    const b = m.bass[i];
+    if (b){
+      this.tone({ f:b * xp,          dur:.11, vol:.30, type:'sawtooth', bus:this.musBus });
+      this.tone({ f:b * xp * 1.005,  dur:.11, vol:.18, type:'sawtooth', bus:this.musBus });
+    }
+
+    // lead riff
+    const l = m.lead[i];
+    if (l) this.tone({ f:l * xp, dur:.10, vol:.085, type:'square', bus:this.musBus });
+
+    // kit
+    if (m.kick[j]){
+      this.tone({ f:130, f2:44, dur:.13, vol:.55, type:'sine', bus:this.musBus });
+      this.noise(.05, .28, 260, this.musBus);
+    }
+    if (m.snare[j]){
+      this.noise(.11, .20, 1900, this.musBus);
+      this.noise(.09, .16, 2600, this.musBus, 'highpass');
+    }
+    if (m.hat[j]) this.noise(.025, .055, 9000, this.musBus, 'highpass');
+
+    // rare dissonant shriek over the top, so it never settles into a groove
+    if (m.creak && Math.random() < m.creak){
+      this.tone({ f:(1300 + Math.random() * 900) * xp, f2:400, dur:.35, vol:.045, type:'sawtooth', bus:this.musBus });
+    }
+  }
+  toggleAudio(){
+    this.muted = !this.muted;
+    this.txt('rr-audiobtn', this.muted ? 'SOUND OFF' : 'SOUND ON');
+    const b = this.el('rr-audiobtn');
+    if (b){ b.style.borderColor = this.muted ? '#241f2e' : '#332c40'; b.style.color = this.muted ? '#575265' : '#c9c4d6'; }
+    if (this.muted){ this.stopMusic(); return; }
+    this.resumeAudio();
+    if (this.scene === 'battle') this.startMusic(this.boss && this.boss.spun ? 2 : 1);
+  }
+
+  /* ---------- intro ---------- */
+  startGame(){ this.go('intro'); this.line = 0; this.setEyes(0); this.typeLine(); }
+  setEyes(o){
+    [this.el('rr-eye1'), this.el('rr-eye2')].forEach(e => {
+      if (!e) return;
+      e.style.transition = 'opacity .9s ease-in';
+      e.setAttribute('opacity', o);
+      e.style.opacity = o;
+    });
+  }
+  typeLine(){
+    const l = this.INTRO[this.line], who = this.el('rr-who'), t = this.el('rr-saytext');
+    if (!l || !t) return;
+    if (who){ who.textContent = l.who || '\u2014'; who.style.color = l.color || '#8d879c'; }
+    t.style.color = l.color || '#f4f1ea';
+    if (l.turn){
+      this.setEyes(1);
+      const k = this.el('rr-knight');
+      if (k) k.style.animation = 'rr-loom 3s ease-in-out infinite';
+      this.shake();
+    }
+    clearInterval(this.ti);
+    if (this.props.typewriter === false){ t.textContent = l.text; this.typing = false; return; }
+    t.textContent = ''; this.typing = true;
+    let i = 0;
+    this.ti = setInterval(() => {
+      t.textContent = l.text.slice(0, ++i);
+      if (i >= l.text.length){ clearInterval(this.ti); this.typing = false; }
+    }, 22);
+  }
+  advance(){
+    if (this.scene === 'title') return this.startGame();
+    if (this.scene !== 'intro') return;
+    if (this.typing){
+      clearInterval(this.ti); this.typing = false;
+      this.txt('rr-saytext', this.INTRO[this.line].text);
+      return;
+    }
+    this.line++;
+    if (this.line < this.INTRO.length) this.typeLine(); else this.startBattle();
+  }
+
+  /* ---------- battle setup ---------- */
+  startBattle(){
+    const d = this.DIFF[this.diff];
+    this.stopDodge = true;
+    clearInterval(this.ti);
+    this.boss = { hp:300, max:300, spun:false };
+    this.party = this.ROSTER.map(p => ({ id:p.id, name:p.name, max:p.max, hp:p.max, color:p.color, special:p.special, sfx:p.sfx, cd:0, guarding:false }));
+    this.round = 1; this.picking = 0; this.choices = []; this.said = {};
+    this.stats = { hits:0, perfect:0 };
+    this.paused = false; this.striking = false;
+    this.atkIx = 0;
+    this.resumeAudio();
+    this.startMusic(1);
+    this.el('rr-timing').style.display = 'none';
+    this.el('rr-tele').style.display = 'none';
+    this.el('rr-pauseover').style.display = 'none';
+    this.el('rr-soul').style.display = 'none';
+    this.el('rr-idle').style.display = 'flex';
+    this.el('rr-timerbar').style.width = '0';
+    this.txt('rr-round', 'ROUND 1');
+    this.txt('rr-hint', '');
+    this.el('rr-knight').style.opacity = 1;
+    this.go('battle');
+    this.paintBoss(); this.paintParty();
+    this.pickTarget();
+    this.beginSelection();
+    this.log('* Round 1. \u2014 The Knight fixes on ' + (this.target ? this.target.name : 'nobody') + '. Choose actions.');
+  }
+
+  paintBoss(){
+    const b = this.boss, bar = this.el('rr-bossbar');
+    if (bar) bar.style.width = (b.hp / b.max * 100) + '%';
+    this.txt('rr-bosshp', b.hp + ' / ' + b.max);
+  }
+  paintParty(){
+    this.party.forEach((p, i) => {
+      const card = this.el('rr-pc-' + p.id);
+      const bar = this.el('rr-bar-' + p.id);
+      const low = p.hp > 0 && p.hp / p.max <= .3;
+      const isTarget = this.target === p && p.hp > 0;
+      if (bar){
+        bar.style.width = (p.hp / p.max * 100) + '%';
+        bar.style.background = p.hp <= 0 ? '#5c1622' : low ? '#ff2d3f' : '#ffe100';
+      }
+      this.txt('rr-hp-' + p.id, p.hp + ' / ' + p.max);
+      if (card){
+        const active = this.selecting && i === this.picking;
+        card.style.borderColor = p.hp <= 0 ? '#241f2e' : active ? '#ffe100' : isTarget ? '#ff2d3f' : '#332c40';
+        card.style.opacity = p.hp <= 0 ? .42 : 1;
+        card.style.boxShadow = active ? '0 0 0 3px rgba(255,225,0,.18)' : 'none';
+        card.style.animation = low ? 'rr-alarm 1s steps(1,end) infinite' : 'none';
+      }
+      this.paintSprite(p);
+      const tgt = this.el('rr-tgt-' + p.id);
+      if (tgt) tgt.style.display = isTarget ? 'block' : 'none';
+      const tag = this.el('rr-tag-' + p.id);
+      if (tag){
+        let s = '', c = '#8d879c';
+        if (p.hp <= 0){ s = 'DOWN'; c = '#ff2d3f'; }
+        else if (p.guarding){ s = 'GUARDING'; c = '#5ab2ff'; }
+        else if (low){ s = 'LOW HP'; c = '#ff2d3f'; }
+        else if (p.cd > 0){ s = p.special + ' COOLING'; c = '#575265'; }
+        tag.textContent = s; tag.style.color = c;
+      }
+    });
+    this.paintDots();
+  }
+  paintDots(){
+    for (let i = 0; i < 3; i++){
+      const d = this.el('rr-dot-' + i); if (!d) return;
+      const done = i < this.choices.length;
+      const now = this.selecting && i === this.picking;
+      d.style.background = done ? '#ffe100' : now ? 'rgba(255,225,0,.35)' : 'transparent';
+      d.style.borderColor = done || now ? '#ffe100' : '#332c40';
+    }
+  }
+  paintMenu(){
+    const p = this.party[this.picking]; if (!p) return;
+    this.txt('rr-turnlabel', 'CHOOSING FOR: ' + p.name + '  (' + (this.picking + 1) + '/3)');
+    const tl = this.el('rr-turnlabel'); if (tl) tl.style.color = p.color;
+    const d = this.DIFF[this.diff];
+    this.txt('rr-e-FIGHT', 'Timing strike \u2014 up to ' + Math.round(30 * d.mult) + ' damage');
+    this.txt('rr-e-DEFEND', p === this.target
+      ? 'Halve the damage \u2014 ' + p.name + ' IS the target this round'
+      : 'Halve the damage ' + p.name + ' takes if they are hit');
+    const noHeal = p.special === 'HEAL' && !this.party.some(x => x.hp > 0 && x.hp < x.max);
+    const cool = p.cd > 0 || noHeal;
+    this.txt('rr-l-SPECIAL', p.cd > 0 ? p.special + ' \u2014 READY IN ' + p.cd : p.special);
+    this.txt('rr-e-SPECIAL', p.cd > 0
+      ? 'Used recently. Pick something else this round.'
+      : noHeal ? 'Nobody is hurt yet \u2014 nothing to heal.'
+      : (p.special === 'HEAL' ? 'Restore ' + d.heal + ' HP to the weakest ally' : p.sfx));
+    const sb = this.el('rr-b-SPECIAL');
+    if (sb){
+      sb.disabled = cool || !this.selecting;
+      sb.style.borderColor = cool ? '#241f2e' : '#f4f1ea';
+      sb.style.color = cool ? '#4d4860' : '#f4f1ea';
+      sb.style.cursor = cool ? 'not-allowed' : 'pointer';
+    }
+  }
+  setMenu(on){
+    this.selecting = on;
+    ['FIGHT','DEFEND','SPECIAL'].forEach(k => {
+      const b = this.el('rr-b-' + k); if (!b) return;
+      const cool = k === 'SPECIAL' && !this.canSpecial();
+      b.disabled = !on || cool;
+      b.style.opacity = on ? 1 : .35;
+      b.style.cursor = (on && !cool) ? 'pointer' : 'not-allowed';
+    });
+    const back = this.el('rr-back');
+    if (back){
+      const can = on && this.choices.length > 0;
+      back.disabled = !can;
+      back.style.opacity = can ? 1 : .4;
+      back.style.cursor = can ? 'pointer' : 'not-allowed';
+    }
+  }
+  beginSelection(){
+    this.skipDown();
+    if (this.party.every(p => p.hp <= 0)) return this.defeat();
+    this.setMenu(true);
+    this.paintMenu(); this.paintParty();
+    this.txt('rr-hintline', 'Press 1, 2 or 3 \u2014 or click a card. Backspace undoes.');
+    this.txt('rr-hint', '');
+  }
+  pickTarget(){
+    const alive = this.party.filter(p => p.hp > 0);
+    this.target = alive.length ? alive[Math.floor(Math.random() * alive.length)] : null;
+    if (this.target) this.log('* The Knight fixes on ' + this.target.name + '.');
+    this.paintParty();
+  }
+  skipDown(){ while (this.party[this.picking] && this.party[this.picking].hp <= 0) this.picking++; }
+
+  canSpecial(){
+    const p = this.party[this.picking];
+    if (!p || p.cd > 0) return false;
+    if (p.special === 'HEAL' && !this.party.some(x => x.hp > 0 && x.hp < x.max)) return false;
+    return true;
+  }
+  act(kind){
+    if (!this.selecting) return;
+    const p = this.party[this.picking]; if (!p) return;
+    if (kind === 'SPECIAL' && !this.canSpecial()) return;
+    const move = kind === 'SPECIAL' ? p.special : kind;
+    this.resumeAudio();
+    this.sfx('select');
+    this.choices.push({ pc:p, act:move });
+    this.picking++; this.skipDown();
+    if (this.picking < this.party.length){ this.paintMenu(); this.setMenu(true); this.paintParty(); }
+    else this.runTurns();
+  }
+  undo(){
+    if (!this.selecting || !this.choices.length) return;
+    this.sfx('undo');
+    const last = this.choices.pop();
+    this.picking = this.party.indexOf(last.pc);
+    this.paintMenu(); this.setMenu(true); this.paintParty();
+    this.log('* Took back ' + last.pc.name + "'s " + last.act + '.');
+  }
+
+  /* ---------- resolve player turns ---------- */
+  runTurns(){
+    this.queue = this.choices.slice();
+    this.choices = [];
+    this.setMenu(false);
+    this.txt('rr-turnlabel', '\u2014 RESOLVING \u2014');
+    const tl = this.el('rr-turnlabel'); if (tl) tl.style.color = '#8d879c';
+    this.txt('rr-hintline', 'Watch the arena.');
+    this.paintParty();
+    this.nextTurn();
+  }
+  nextTurn(){
+    if (this.boss.hp <= 0) return this.victory();
+    if (!this.queue.length) return this.knightTurn();
+    const t = this.queue.shift(), p = t.pc, d = this.DIFF[this.diff];
+    if (p.hp <= 0){ this.log('* ' + p.name + ' cannot act.'); return setTimeout(() => this.nextTurn(), 700); }
+    if (t.act === 'FIGHT') return this.timingBar(p, false);
+    if (t.act === 'SMASH'){ p.cd = 2; return this.timingBar(p, true); }
+    if (t.act === 'DEFEND'){
+      p.guarding = true; this.paintParty(); this.sfx('guard');
+      this.log('* ' + p.name + ' braces for it. Incoming damage halved.');
+      return setTimeout(() => this.nextTurn(), 850);
+    }
+    if (t.act === 'RALLY'){
+      p.cd = 2;
+      this.party.filter(x => x.hp > 0).forEach(x => x.guarding = true);
+      this.sfx('guard');
+      this.paintParty();
+      this.log('* ' + p.name + ' rallies everyone. The whole party is guarding.');
+      return setTimeout(() => this.nextTurn(), 950);
+    }
+    if (t.act === 'HEAL'){
+      p.cd = 2;
+      const hurt = this.party.filter(x => x.hp > 0 && x.hp < x.max).sort((a, b) => a.hp / a.max - b.hp / b.max)[0];
+      if (!hurt){
+        p.cd = 0;
+        this.log('* Everyone is already at full HP. ' + p.name + ' keeps the magic ready.');
+        return setTimeout(() => this.nextTurn(), 950);
+      }
+      if (hurt){
+        const before = hurt.hp;
+        hurt.hp = Math.min(hurt.max, hurt.hp + d.heal);
+        this.paintParty();
+        this.sfx('heal');
+        this.flinch(hurt.id);
+        this.floatNum(hurt.id, '+' + (hurt.hp - before), '#6fe07a');
+        this.log('* ' + p.name + ' heals ' + hurt.name + ' for ' + (hurt.hp - before) + '.');
+      }
+      return setTimeout(() => this.nextTurn(), 950);
+    }
+    setTimeout(() => this.nextTurn(), 700);
+  }
+
+  /* ---------- timing bar ---------- */
+  timingBar(pc, big){
+    const d = this.DIFF[this.diff];
+    const perf = big ? d.perfect * .65 : d.perfect;
+    const good = big ? d.good * .8 : d.good;
+    this.el('rr-idle').style.display = 'none';
+    this.el('rr-timing').style.display = 'block';
+    this.el('rr-zperf').style.width = (perf * 2) + '%';
+    this.el('rr-zgood').style.width = (good * 2) + '%';
+    this.txt('rr-timeres', '');
+    this.txt('rr-hint', 'STOP THE NEEDLE IN THE YELLOW BAND');
+    this.log('* ' + pc.name + (big ? ' winds up a SMASH!' : ' attacks!'));
+    this.sfx('swing');
+    const base = big ? { p:60, g:30, b:10 } : { p:30, g:18, b:8 };
+    const needle = this.el('rr-needle');
+    let x = 0, dir = 1, done = false, frames = 0;
+    this.striking = true;
+    const speed = d.needle * (big ? (d.smash == null ? 1.25 : d.smash) : 1);
+    const tick = () => {
+      if (done) return;
+      if (!this.paused){
+        x += dir * speed; frames++;
+        if (x >= 100){ x = 100; dir = -1; }
+        if (x <= 0){ x = 0; dir = 1; }
+        needle.style.left = 'calc(' + x + '% - 3px)';
+        if (frames > 380) return this.strike();
+      }
+      requestAnimationFrame(tick);
+    };
+    this.strike = () => {
+      if (done) return;
+      done = true; this.striking = false; this.strike = () => {};
+      const off = Math.abs(x - 50);
+      let dmg, word, color;
+      if (off <= perf){ dmg = base.p; word = 'PERFECT'; color = '#ffe100'; this.stats.perfect++; this.sfx('perfect'); }
+      else if (off <= good){ dmg = base.g; word = 'GOOD HIT'; color = '#5ab2ff'; this.sfx('good'); }
+      else { dmg = base.b; word = 'GRAZED'; color = '#8d879c'; this.sfx('graze'); }
+      dmg = Math.round(dmg * this.DIFF[this.diff].mult);
+      this.boss.hp = Math.max(0, this.boss.hp - dmg);
+      this.paintBoss();
+      this.knightFlinch();
+      const res = this.el('rr-timeres');
+      if (res){ res.style.color = color; res.textContent = word + '  \u2014  ' + dmg + ' DAMAGE'; }
+      this.shake();
+      setTimeout(() => {
+        this.el('rr-timing').style.display = 'none';
+        this.el('rr-idle').style.display = 'flex';
+        this.txt('rr-hint', '');
+        if (this.boss.hp <= 0) return this.victory();
+        this.knightLine();
+        setTimeout(() => this.nextTurn(), 700);
+      }, 950);
+    };
+    requestAnimationFrame(tick);
+  }
+  knightLine(){
+    const hp = this.boss.hp;
+    const lines = [[200, '* The Knight has not moved.'], [100, '* The blade lowers. Something is wrong.'], [40, '* THE KNIGHT IS SHAKING.']];
+    for (const pair of lines){
+      if (hp <= pair[0] && !this.said[pair[0]]){ this.said[pair[0]] = true; return this.log(pair[1]); }
+    }
+  }
+
+  /* ---------- knight turn ---------- */
+  knightTurn(){
+    if (this.boss.hp <= 0) return this.victory();
+    const carousel = () => this.telegraph('THE CAROUSEL', 'Three rings orbit the middle at different speeds. Live in the gaps.', () => this.carousel());
+    const gallery  = () => this.telegraph('THE GALLERY', 'Walls sweep in from the sides. Each has one gap \u2014 the yellow band shows where. Be in it.', () => this.gallery());
+    const fling    = () => this.telegraph('SWORD FLING', 'A blade flashes dim red before it flies. Leave that lane.', () => this.swordFling());
+    if (this.boss.hp <= 100 && !this.boss.spun){
+      this.boss.spun = true;
+      this.sfx('phase');
+      this.startMusic(2);
+      this.log('* THE KNIGHT PLANTS ITS BLADE. THE WORLD BEGINS TO TURN.');
+      this.shake();
+      return setTimeout(carousel, 1500);
+    }
+    this.atkIx++;
+    if (this.boss.spun) return (this.atkIx % 2) ? gallery() : carousel();
+    return (this.atkIx % 2) ? fling() : gallery();
+  }
+  telegraph(name, tip, cb){
+    const t = this.el('rr-tele');
+    this.el('rr-idle').style.display = 'none';
+    this.txt('rr-telename', name); this.txt('rr-teletip', tip);
+    this.sfx('tele');
+    t.style.display = 'flex';
+    let n = 3;
+    this.txt('rr-telecount', n);
+    const step = () => {
+      n--;
+      if (n <= 0){ t.style.display = 'none'; return cb(); }
+      const c = this.el('rr-telecount');
+      if (c){ c.textContent = n; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = 'rr-pop .3s ease-out'; }
+      this.sfx('count');
+      setTimeout(step, 550);
+    };
+    setTimeout(step, 550);
+  }
+
+  /* ---------- dodge harness ---------- */
+  dodgePhase(opts){
+    const box = this.el('rr-box'), soul = this.el('rr-soul');
+    const S = 18, PAD = 3;
+    const W = box.clientWidth, H = box.clientHeight;
+    let sx = W / 2 - S / 2, sy = H / 2 - S / 2;
+    soul.style.display = 'block'; soul.style.left = sx + 'px'; soul.style.top = sy + 'px';
+    this.el('rr-idle').style.display = 'none';
+    this.txt('rr-hint', opts.hint);
+    const held = {}, hazards = [], timers = [], spawned = [];
+    let alive = true, hits = 0, inv = 0, t = 0;
+    const dur = Math.round(opts.duration / 16.7);
+    const SPEED = 3.9;
+    this.stopDodge = false;
+
+    const onDown = e => {
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      held[k] = true;
+      if (e.key.indexOf('Arrow') === 0 || e.key === ' ') e.preventDefault();
+    };
+    const onUp = e => { held[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; };
+    window.addEventListener('keydown', onDown);
+    window.addEventListener('keyup', onUp);
+
+    const api = {
+      W, H, hazards,
+      soul: () => ({ x:sx, y:sy }),
+      add(css){
+        const el = document.createElement('div');
+        el.style.cssText = 'position:absolute;background:#f4f1ea;' + css;
+        box.appendChild(el);
+        spawned.push(el);
+        return el;
+      },
+      after(frames, fn){ timers.push({ at:t + frames, fn }); }
+    };
+    if (opts.setup) opts.setup(api);
+
+    const loop = () => {
+      if (!alive) return;
+      if (this.stopDodge) return finish(false, true);
+      if (this.paused) return requestAnimationFrame(loop);
+      t++;
+      const bar = this.el('rr-timerbar');
+      if (bar) bar.style.width = Math.max(0, 100 - t / dur * 100) + '%';
+      if (held.ArrowLeft || held.a)  sx -= SPEED;
+      if (held.ArrowRight || held.d) sx += SPEED;
+      if (held.ArrowUp || held.w)    sy -= SPEED;
+      if (held.ArrowDown || held.s)  sy += SPEED;
+      sx = Math.max(0, Math.min(W - S, sx));
+      sy = Math.max(0, Math.min(H - S, sy));
+      soul.style.left = sx + 'px'; soul.style.top = sy + 'px';
+
+      for (let i = timers.length - 1; i >= 0; i--){
+        if (t >= timers[i].at){ const f = timers[i].fn; timers.splice(i, 1); f(); }
+      }
+      opts.update(api, t);
+
+      if (inv > 0) inv--;
+      for (let i = hazards.length - 1; i >= 0; i--){
+        const b = hazards[i];
+        if (b.vx || b.vy){
+          b.x += b.vx; b.y += b.vy;
+          // cull on the trailing edge; oversized segments start far off-screen by design
+          if (b.x > W + 60 || b.y > H + 60 || b.x + b.w < -80 || b.y + b.h < -80) b.gone = true;
+        }
+        b.el.style.left = b.x + 'px'; b.el.style.top = b.y + 'px';
+        if (b.gone){ b.el.remove(); hazards.splice(i, 1); continue; }
+        if (inv > 0 || b.harmless) continue;
+        if (sx + PAD < b.x + b.w && sx + S - PAD > b.x && sy + PAD < b.y + b.h && sy + S - PAD > b.y){
+          hits++; inv = 40;
+          if (b.pop){ b.el.remove(); hazards.splice(i, 1); }
+          soul.style.opacity = .25;
+          setTimeout(() => { soul.style.opacity = 1; }, 240);
+          this.shake();
+          this.hurtTarget();
+          if (this.party.every(p => p.hp <= 0)) return finish(true);
+        }
+      }
+      if (t >= dur) return finish(false);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+
+    const finish = (dead, quiet) => {
+      if (!alive) return;
+      alive = false;
+      window.removeEventListener('keydown', onDown);
+      window.removeEventListener('keyup', onUp);
+      hazards.forEach(b => b.el.remove());
+      hazards.length = 0;
+      timers.length = 0;
+      spawned.forEach(el => el.remove());
+      spawned.length = 0;
+      soul.style.display = 'none';
+      this.txt('rr-hint', '');
+      const bar = this.el('rr-timerbar'); if (bar) bar.style.width = '0';
+      this.el('rr-idle').style.display = 'flex';
+      this.party.forEach(p => p.guarding = false);
+      this.paintParty();
+      if (quiet) return;
+      if (dead) return this.defeat();
+      this.stats.hits += hits;
+      this.log(hits === 0 ? '* Not a scratch. Beautiful.' : '* Took ' + hits + ' hit' + (hits > 1 ? 's' : '') + '.');
+      setTimeout(() => this.newRound(), 1300);
+    };
+  }
+  hurtTarget(){
+    // the marked character takes the hit; if they have already gone down,
+    // fall back to whoever is still standing so damage is never simply voided
+    let target = (this.target && this.target.hp > 0) ? this.target : null;
+    if (!target) target = this.party.find(x => x.hp > 0);
+    if (!target) return;
+    const raw = Math.round(this.DIFF[this.diff].hit * (this.dmgMult || 1));
+    const dmg = target.guarding ? Math.round(raw / 2) : raw;
+    target.hp = Math.max(0, target.hp - dmg);
+    this.paintParty();
+    this.sfx('hurt');
+    this.flinch(target.id);
+    this.floatNum(target.id, '-' + dmg, target.guarding ? '#5ab2ff' : '#ff2d3f');
+    if (target.hp <= 0){ this.sfx('down'); this.log('* ' + target.name + ' went down!'); }
+  }
+  floatNum(id, text, color){
+    const card = this.el('rr-pc-' + id); if (!card) return;
+    const n = document.createElement('div');
+    n.textContent = text;
+    n.style.cssText = 'position:absolute;left:50%;top:10px;transform:translateX(-50%);font-family:Silkscreen,monospace;font-size:22px;color:' + color + ';text-shadow:0 2px 0 #000;pointer-events:none;transition:transform .8s ease-out,opacity .8s ease-out;z-index:4';
+    card.appendChild(n);
+    requestAnimationFrame(() => { n.style.transform = 'translateX(-50%) translateY(-36px)'; n.style.opacity = '0'; });
+    setTimeout(() => n.remove(), 900);
+  }
+
+  /* ---------- patterns ---------- */
+  // A thrown blade. Drawn oversized around its collision box on purpose: the
+  // hitbox stays the old thin rectangle, so the sword looks bigger than it hits.
+  bladeSvg(vert){
+    const rot = vert ? '' : ' rotate(-90deg)';
+    return '<svg viewBox="0 0 14 46" aria-hidden="true" style="position:absolute;left:50%;top:50%;'
+      + 'width:16px;height:50px;transform:translate(-50%,-50%)' + rot + ';overflow:visible;'
+      + 'filter:drop-shadow(0 0 6px rgba(255,255,255,.5))">'
+      + '<path d="M4.3 15.2 C4.0 24, 4.7 32.5, 7 45.6 C9.3 32.5, 10.0 24, 9.7 15.2 Z" fill="#f4f1ea"/>'
+      + '<path d="M7 45.6 C9.3 32.5, 10.0 24, 9.7 15.2 L8.5 15.2 C8.7 24, 8.5 32.5, 7 45.6 Z" fill="#cdc8bd"/>'
+      + '<path d="M7 18.4 C6.55 25, 6.55 32, 7 38.6 C7.45 32, 7.45 25, 7 18.4 Z" fill="#9a94a6" opacity=".6"/>'
+      + '<path d="M1.6 15.4 Q7 11.5 12.4 15.4 Q11.9 17.2 11.1 17.8 Q7 14.6 2.9 17.8 Q2.1 17.2 1.6 15.4 Z" fill="#c9c4d6"/>'
+      + '<path d="M5.9 4.8 Q5.3 9 5.9 13.2 L8.1 13.2 Q8.7 9 8.1 4.8 Z" fill="#8d879c"/>'
+      + '<circle cx="7" cy="3.1" r="2.6" fill="#c9b6ff"/>'
+      + '<circle cx="7" cy="3.1" r="1.1" fill="#0a0810" opacity=".45"/>'
+      + '</svg>';
+  }
+
+  swordFling(){
+    const d = this.DIFF[this.diff];
+    this.dmgMult = 1;
+    this.log('* THE KNIGHT FLINGS ITS BLADES.');
+    this.dodgePhase({
+      duration: d.dur1,
+      hint: 'ARROWS OR WASD \u2014 RED FLASH MEANS A BLADE IS COMING',
+      update: (api, t) => {
+        if (t % d.spawn) return;
+        for (let n = 0; n < d.burst; n++){
+          api.after(n * 7, () => {
+            const vert = Math.random() < .5;
+            const w = vert ? 5 : 34, h = vert ? 34 : 5;
+            const px = vert ? Math.random() * (api.W - w) : -h;
+            const py = vert ? -h : Math.random() * (api.H - h);
+            const warn = api.add(vert
+              ? 'width:5px;top:0;bottom:0;left:' + px + 'px;background:rgba(255,45,63,.28)'
+              : 'height:5px;left:0;right:0;top:' + py + 'px;background:rgba(255,45,63,.28)');
+            api.after(d.warn, () => {
+              warn.remove();
+              const el = api.add('width:' + w + 'px;height:' + h + 'px;background:none;overflow:visible');
+              el.innerHTML = this.bladeSvg(vert);
+              api.hazards.push({ el, w, h, pop:true, x:px, y:py, vx: vert ? 0 : 4.3 * d.bspeed, vy: vert ? 3.5 * d.bspeed : 0 });
+            });
+          });
+        }
+      }
+    });
+  }
+  gallery(){
+    const d = this.DIFF[this.diff];
+    this.dmgMult = 1;
+    const late = !!this.boss.spun;
+    this.log('* THE KNIGHT RAISES BOTH ARMS. THE HALL NARROWS.');
+    const TH = 16, OVER = 520, MOVE = 3.9;
+    const hSpeed = (late ? 4.1 : 3.3) * d.bspeed * (d.galSpeed || 1);
+    let period = 60, vSpeed = hSpeed, hCross = 200, vCross = 200;
+    const gapSize = (api) => Math.max(40, Math.round(api.H * d.galGap));
+
+    // axis 'h' -> wall slides in from a side, gap is a horizontal band you sit inside
+    // axis 'v' -> wall slides in from top or bottom, gap is a vertical band you thread sideways
+    const spawnWall = (api, axis, forward, forceGap) => {
+      const horiz = axis === 'h';
+      const gp = gapSize(api);
+      const span = horiz ? api.H : api.W;
+      const cross = horiz ? hCross : vCross;
+      const sp = horiz ? hSpeed : vSpeed;
+      const maxG = Math.max(1, span - gp);
+      // never let a gap sit flush against an edge, or surviving it would mean
+      // pinning yourself in a corner with nowhere to go for the next wall
+      const edge = Math.min(maxG * .5, 26);
+
+      let g;
+      if (forceGap != null){
+        g = forceGap;
+      } else {
+        // every gap must be somewhere you can actually run to before it lands
+        const reach = cross * MOVE * .68;
+        const at = horiz ? api.soul().y : api.soul().x;
+        const lo = Math.max(edge, at - reach), hi = Math.min(maxG - edge, at + reach);
+        g = lo >= hi ? (lo + hi) / 2 : lo + Math.random() * (hi - lo);
+      }
+      g = Math.max(edge, Math.min(maxG - edge, g));
+
+      // drift slides the gap as the wall crosses — clamped so it can never leave
+      // the arena, which would make the wall unsurvivable
+      let drift = 0;
+      if (d.galDrift){
+        const dir = Math.random() < .5 ? -1 : 1;
+        // room measured against the inset bounds, so drift can't slide the gap
+        // into a corner either
+        const room = dir < 0 ? (g - edge) : (maxG - edge - g);
+        drift = dir * Math.min(d.galDrift, Math.max(0, room) / cross);
+      }
+
+      const warn = api.add(horiz
+        ? 'left:0;right:0;top:' + g + 'px;height:' + gp + 'px;background:rgba(255,225,0,.09);'
+          + 'border-top:2px solid rgba(255,225,0,.55);border-bottom:2px solid rgba(255,225,0,.55)'
+        : 'top:0;bottom:0;left:' + g + 'px;width:' + gp + 'px;background:rgba(255,225,0,.09);'
+          + 'border-left:2px solid rgba(255,225,0,.55);border-right:2px solid rgba(255,225,0,.55)');
+      api.after(Math.round(period * .85), () => warn.remove());
+
+      api.after(d.galLead, () => {
+        this.sfx('swing');
+        // segments overhang the arena so a drifting wall never opens a hole at an edge
+        [[g - OVER, OVER], [g + gp, span - (g + gp) + OVER]].forEach(seg => {
+          const s0 = seg[0], sl = seg[1];
+          if (sl <= 3) return;
+          const w = horiz ? TH : sl;
+          const h = horiz ? sl : TH;
+          const el = api.add('width:' + w + 'px;height:' + h + 'px;background:#c9b6ff;box-shadow:0 0 12px rgba(154,123,224,.65)');
+          api.hazards.push({
+            el, w, h,
+            x: horiz ? (forward ? -TH : api.W + TH) : s0,
+            y: horiz ? s0 : (forward ? -TH : api.H + TH),
+            vx: horiz ? (forward ? sp : -sp) : drift,
+            vy: horiz ? drift : (forward ? sp : -sp)
+          });
+        });
+      });
+      return g;
+    };
+
+    this.dodgePhase({
+      duration: (late ? d.dur2 : d.dur1) + 900,
+      hint: d.galVert
+        ? 'ARROWS OR WASD — WALLS COME FROM EVERY SIDE. FIND THE YELLOW GAP.'
+        : 'ARROWS OR WASD — GET INTO THE YELLOW GAP BEFORE THE WALL LANDS',
+      setup: (api) => {
+        // space walls off actual crossing time so density stays predictable
+        hCross = (api.W + TH * 2) / hSpeed;
+        // vertical walls have far less distance to cover, so slow them to keep
+        // reaction time comparable — they still land ~30% quicker
+        vSpeed = hSpeed * (api.H + TH * 2) / (api.W + TH * 2) * 1.3;
+        vCross = (api.H + TH * 2) / vSpeed;
+        period = Math.max(24, Math.round(hCross / d.galWaves));
+      },
+      update: (api, t) => {
+        if (t % period) return;
+        const axis = (d.galVert && Math.random() < d.galVert) ? 'v' : 'h';
+        const forward = Math.random() < .5;
+        const g = spawnWall(api, axis, forward);
+        // a second wall closes from the opposite side. Its gap is forced to overlap
+        // the first, so there is always a corridor — you just have to hold it.
+        if (d.galDual && Math.random() < d.galDual){
+          const off = (Math.random() - .5) * gapSize(api);
+          api.after(6, () => spawnWall(api, axis, !forward, g + off));
+        }
+      }
+    });
+  }
+  carousel(){
+    const d = this.DIFF[this.diff];
+    this.dmgMult = d.carDmg || 1;
+    this.log('* THE CAROUSEL TURNS.');
+    const rings = [
+      { count:3 + d.carExtra,     scale:.30,  speed:.022  * (d.carSpin || 1), dir:1 },
+      { count:4 + d.carExtra,     scale:.55,  speed:-.017 * (d.carSpin || 1), dir:-1 },
+      { count:5 + d.carExtra,     scale:.80,  speed:.013  * (d.carSpin || 1), dir:1 },
+      { count:6 + d.carExtra * 2, scale:1.06, speed:-.010 * (d.carSpin || 1), dir:-1 }
+    ];
+    // HARD: a second pair of rings, phase-offset so their gaps never line up
+    // with the originals for long
+    for (let p = 0; p < (d.carPair || 0); p++){
+      rings.push({ count:4 + d.carExtra, scale:.42 + p * .3, speed:(-.026 - p * .004) * 3, dir:1,  phase:Math.PI / 4 });
+      rings.push({ count:4 + d.carExtra, scale:.57 + p * .3, speed:(.020 + p * .003) * 3, dir:-1, phase:Math.PI / 3 });
+    }
+    this.dodgePhase({
+      duration: d.dur2,
+      hint: 'ARROWS OR WASD \u2014 THE WHOLE FLOOR TURNS. MIND THE GAPS.',
+      setup: (api) => {
+        const B = 20;
+        this.carCx = api.W / 2 - 10;
+        this.carCy = api.H / 2 - 10;
+        rings.forEach(r => {
+          r.rx = (api.W / 2 - B) * r.scale;
+          r.ry = (api.H / 2 - B) * r.scale;
+          r.blocks = [];
+          for (let i = 0; i < r.count; i++){
+            const el = api.add('width:' + B + 'px;height:' + B + 'px;background:#c9b6ff;box-shadow:0 0 10px rgba(154,123,224,.6)');
+            const hz = { el, w:B, h:B, x:0, y:0 };
+            api.hazards.push(hz); r.blocks.push(hz);
+          }
+        });
+      },
+      update: (api, t) => {
+        // the assembly hunts the heart: the centre eases toward the soul, so the
+        // rings sweep across wherever you are instead of orbiting empty floor.
+        // A residual wander keeps it from settling into a perfect lock.
+        const s = api.soul();
+        const tx = s.x + 9 - 10, ty = s.y + 9 - 10;
+        const f = d.carFollow || 0;
+        this.carCx += (tx - this.carCx) * f;
+        this.carCy += (ty - this.carCy) * f;
+        // chasing already moves the assembly around, so it only needs a small
+        // residual wander. Without chasing it must wander widely on its own or
+        // it would just sit in the middle of the arena.
+        const ax = f ? .10 : .30, ay = f ? .09 : .27;
+        const wx = Math.sin(t * .0041) * (api.W * ax);
+        const wy = Math.cos(t * .0057) * (api.H * ay);
+        const cx = this.carCx + wx, cy = this.carCy + wy;
+        // HARD: rings breathe in and out, so the safe lanes keep moving
+        const pulse = d.carPulse ? 1 + Math.sin(t * .021) * d.carPulse : 1;
+        rings.forEach((r, ri) => {
+          const spin = t * r.speed * r.dir * d.bspeed;
+          const p = d.carPulse ? 1 + Math.sin(t * .021 + ri * 2.1) * d.carPulse : pulse;
+          r.blocks.forEach((b, i) => {
+            const a = spin + (i / r.count) * Math.PI * 2 + (r.phase || 0);
+            b.x = cx + Math.cos(a) * r.rx * p;
+            b.y = cy + Math.sin(a) * r.ry * p;
+          });
+        });
+      }
+    });
+  }
+
+  newRound(){
+    this.round++;
+    this.party.forEach(p => { p.guarding = false; if (p.cd > 0) p.cd--; });
+    this.picking = 0; this.choices = [];
+    if (this.party.every(p => p.hp <= 0)) return this.defeat();
+    this.txt('rr-round', 'ROUND ' + this.round);
+    this.pickTarget();
+    this.beginSelection();
+    this.log('* Round ' + this.round + '. The Knight fixes on ' + (this.target ? this.target.name : 'nobody') + '.');
+  }
+
+  togglePause(){
+    if (this.scene !== 'battle') return;
+    this.paused = !this.paused;
+    this.el('rr-pauseover').style.display = this.paused ? 'flex' : 'none';
+    this.txt('rr-pausebtn', this.paused ? 'RESUME' : 'PAUSE');
+  }
+
+  finishGame(won){
+    this.stopDodge = true;
+    this.setMenu(false);
+    this.el('rr-timing').style.display = 'none';
+    this.el('rr-soul').style.display = 'none';
+    this.txt('rr-res-kicker', won ? 'THE FOUNTAIN GOES QUIET' : 'THE ROARING CONTINUES');
+    this.txt('rr-res-title', won ? 'VICTORY' : 'GAME OVER');
+    this.txt('rr-res-blurb', won
+      ? 'The Knight falls to one knee, then to nothing at all. The water stops screaming.'
+      : 'Nobody got up. The fountain is still open \u2014 try again, and use DEFEND before the big patterns.');
+    const tt = this.el('rr-res-title'); if (tt) tt.style.color = won ? '#ffe100' : '#ff2d3f';
+    this.txt('rr-res-rounds', this.round);
+    this.txt('rr-res-perfect', this.stats.perfect);
+    this.txt('rr-res-hits', this.stats.hits);
+    this.txt('rr-res-diff', this.diff);
+    setTimeout(() => this.go('result'), 900);
+  }
+  victory(){ this.log('* THE KNIGHT FALLS.'); this.stopMusic(); this.sfx('victory'); this.finishGame(true); }
+  defeat(){ this.log('* Nobody got up.'); this.stopMusic(); this.sfx('defeat'); this.finishGame(false); }
+
+  onKey(e){
+    const k = e.key;
+    if (this.scene === 'title'){ if (k === ' ' || k === 'Enter'){ e.preventDefault(); this.startGame(); } return; }
+    if (this.scene === 'howto'){ if (k === 'Escape') this.go(this.prev || 'title'); return; }
+    if (this.scene === 'intro'){ if (k === ' ' || k === 'Enter'){ e.preventDefault(); this.advance(); } return; }
+    if (this.scene === 'result'){ if (k === ' ' || k === 'Enter'){ e.preventDefault(); this.startBattle(); } return; }
+    if (this.scene !== 'battle') return;
+    if (k === 'm' || k === 'M') return this.toggleAudio();
+    if (k === 'Escape') return this.togglePause();
+    if (this.striking && (k === ' ' || k === 'Enter')){ e.preventDefault(); return this.strike(); }
+    if (this.selecting){
+      if (k === '1'){ e.preventDefault(); this.act('FIGHT'); }
+      else if (k === '2'){ e.preventDefault(); this.act('DEFEND'); }
+      else if (k === '3'){ e.preventDefault(); this.act('SPECIAL'); }
+      else if (k === 'Backspace'){ e.preventDefault(); this.undo(); }
+      else if (k === ' '){ e.preventDefault(); }
+    }
+  }
+}
+</script>
+</body>
+</html>
