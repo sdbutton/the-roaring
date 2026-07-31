@@ -2,7 +2,7 @@
 
 A turn-based boss fight. One player, about five minutes.
 
-Play it: https://YOURUSERNAME.github.io/the-roaring/
+Play it: https://sdbutton.github.io/the-roaring/
 
 ## How to play
 
